@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-12T01:35:59+01:00\n"
+"POT-Creation-Date: 2026-11-12T01:40:00+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: attendee-mailer-for-event-tickets\n"
@@ -639,7 +639,7 @@ msgstr ""
 msgid "Interrupted while sending; not retried to avoid a duplicate."
 msgstr ""
 
-#: src/Optout/Endpoint.php:28
+#: src/Optout/Endpoint.php:30
 msgid "Invalid link."
 msgstr ""
 
@@ -1004,8 +1004,8 @@ msgstr ""
 
 #. translators: %s: site name.
 #: src/Settings.php:36
-#: templates/unsubscribe.php:49
-#: templates/unsubscribe.php:56
+#: templates/unsubscribe.php:51
+#: templates/unsubscribe.php:62
 msgid "Unsubscribe"
 msgstr ""
 
@@ -1522,56 +1522,60 @@ msgid "Sends"
 msgstr ""
 
 #. translators: %s: site name.
-#: templates/unsubscribe.php:23
+#: templates/unsubscribe.php:25
 #, php-format
 msgid "Email preferences – %s"
 msgstr ""
 
-#: templates/unsubscribe.php:36
+#: templates/unsubscribe.php:38
 msgid "This link is not valid"
 msgstr ""
 
 #. translators: %s: site name.
-#: templates/unsubscribe.php:37
+#: templates/unsubscribe.php:39
 #, php-format
 msgid "The unsubscribe link may be incomplete. Please copy the full link from the email, or contact %s."
 msgstr ""
 
-#: templates/unsubscribe.php:39
+#: templates/unsubscribe.php:41
 msgid "You have been unsubscribed"
 msgstr ""
 
 #. translators: 1: email address, 2: site name.
-#: templates/unsubscribe.php:42
+#: templates/unsubscribe.php:44
 #, php-format
 msgid "%1$s will no longer receive event messages from %2$s."
 msgstr ""
 
 #. translators: 1: email address, 2: event title.
-#: templates/unsubscribe.php:44
+#: templates/unsubscribe.php:46
 #, php-format
 msgid "%1$s will no longer receive messages about %2$s."
 msgstr ""
 
-#: templates/unsubscribe.php:47
-#: templates/unsubscribe.php:58
+#: templates/unsubscribe.php:49
+#: templates/unsubscribe.php:64
 msgid "Ticket and order confirmation emails are not affected."
 msgstr ""
 
 #. translators: %s: email address.
-#: templates/unsubscribe.php:50
+#: templates/unsubscribe.php:52
 #, php-format
 msgid "Stop event messages to %s:"
 msgstr ""
 
+#: templates/unsubscribe.php:54
+msgid "This page had expired. Please confirm again."
+msgstr ""
+
 #. translators: %s: event title.
-#: templates/unsubscribe.php:53
+#: templates/unsubscribe.php:59
 #, php-format
 msgid "Only messages about %s"
 msgstr ""
 
 #. translators: %s: site name.
-#: templates/unsubscribe.php:55
+#: templates/unsubscribe.php:61
 #, php-format
 msgid "All event messages from %s"
 msgstr ""

@@ -6,6 +6,8 @@
  * @var string     $done        '', 'event' or 'all'
  * @var string     $event_title
  * @var string     $email
+ * @var string     $token
+ * @var bool       $expired
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -48,7 +50,11 @@ $site = get_bloginfo( 'name' );
 		<?php else : ?>
 			<h1><?php esc_html_e( 'Unsubscribe', 'attendee-mailer-for-event-tickets' ); ?></h1>
 			<p><?php /* translators: %s: email address. */ printf( esc_html__( 'Stop event messages to %s:', 'attendee-mailer-for-event-tickets' ), '<strong>' . esc_html( $email ) . '</strong>' ); ?></p>
+			<?php if ( ! empty( $expired ) ) : ?>
+				<p class="muted"><?php esc_html_e( 'This page had expired. Please confirm again.', 'attendee-mailer-for-event-tickets' ); ?></p>
+			<?php endif; ?>
 			<form method="post">
+				<?php wp_nonce_field( 'amet_unsub_' . md5( $token ), 'amet_unsub_nonce', false ); ?>
 				<?php if ( $event_title ) : ?>
 					<label><input type="radio" name="scope" value="event" checked> <?php /* translators: %s: event title. */ echo esc_html( sprintf( __( 'Only messages about %s', 'attendee-mailer-for-event-tickets' ), $event_title ) ); ?></label>
 				<?php endif; ?>
