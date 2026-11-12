@@ -14,6 +14,8 @@ class Endpoint {
 	public static function register() {
 		add_action( 'template_redirect', array( __CLASS__, 'page' ), 1 );
 		add_action( 'rest_api_init', function () {
+			// RFC 8058 one-click unsubscribe: mail providers POST here with no session or cookies,
+			// so the route is public and the encrypted token in the URL is the authorisation.
 			register_rest_route( 'amet/v1', '/unsubscribe', array(
 				'methods'             => 'POST',
 				'permission_callback' => '__return_true',
@@ -39,12 +41,18 @@ class Endpoint {
 		$data  = Tokens::decode( $token );
 		$done  = '';
 
-		// The token itself authorises the request; there is no session to protect with a nonce.
-		$method = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) );
+		// The encrypted token says whose address this is; the nonce confirms the form was submitted from this page.
+		$method  = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) );
+		$expired = false;
 		if ( $data && 'POST' === $method ) {
-			$scope = 'all' === sanitize_key( wp_unslash( $_POST['scope'] ?? '' ) ) ? 'all' : 'event'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			Store::add( $data['email'], 'all' === $scope ? 0 : $data['event_id'], 'link', $data['message_id'] );
-			$done = $scope;
+			$nonce = sanitize_text_field( wp_unslash( $_POST['amet_unsub_nonce'] ?? '' ) );
+			if ( wp_verify_nonce( $nonce, 'amet_unsub_' . md5( $token ) ) ) {
+				$scope = 'all' === sanitize_key( wp_unslash( $_POST['scope'] ?? '' ) ) ? 'all' : 'event';
+				Store::add( $data['email'], 'all' === $scope ? 0 : $data['event_id'], 'link', $data['message_id'] );
+				$done = $scope;
+			} else {
+				$expired = true; // Show the form again with a fresh nonce.
+			}
 		}
 
 		nocache_headers();
