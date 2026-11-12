@@ -1,0 +1,57 @@
+<?php
+/**
+ * Public unsubscribe page (?amet_unsub=TOKEN) and RFC 8058 one-click endpoint.
+ *
+ * GET only shows a confirmation form, so link scanners and prefetchers cannot unsubscribe anyone.
+ */
+
+namespace AttendeeMailer\Optout;
+
+defined( 'ABSPATH' ) || exit;
+
+class Endpoint {
+
+	public static function register() {
+		add_action( 'template_redirect', array( __CLASS__, 'page' ), 1 );
+		add_action( 'rest_api_init', function () {
+			register_rest_route( 'amet/v1', '/unsubscribe', array(
+				'methods'             => 'POST',
+				'permission_callback' => '__return_true',
+				'callback'            => array( __CLASS__, 'one_click' ),
+			) );
+		} );
+	}
+
+	public static function one_click( \WP_REST_Request $request ) {
+		$data = Tokens::decode( $request->get_param( 't' ) );
+		if ( ! $data ) {
+			return new \WP_Error( 'amet_bad_token', __( 'Invalid link.', 'attendee-mailer-for-event-tickets' ), array( 'status' => 400 ) );
+		}
+		Store::add( $data['email'], $data['event_id'], 'one_click', $data['message_id'] );
+		return rest_ensure_response( array( 'ok' => true ) );
+	}
+
+	public static function page() {
+		if ( ! isset( $_GET['amet_unsub'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		$token = sanitize_text_field( wp_unslash( $_GET['amet_unsub'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		$data  = Tokens::decode( $token );
+		$done  = '';
+
+		// The token itself authorises the request; there is no session to protect with a nonce.
+		$method = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) );
+		if ( $data && 'POST' === $method ) {
+			$scope = 'all' === sanitize_key( wp_unslash( $_POST['scope'] ?? '' ) ) ? 'all' : 'event'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			Store::add( $data['email'], 'all' === $scope ? 0 : $data['event_id'], 'link', $data['message_id'] );
+			$done = $scope;
+		}
+
+		nocache_headers();
+		status_header( $data ? 200 : 400 );
+		$event_title = $data && $data['event_id'] ? get_the_title( $data['event_id'] ) : '';
+		$email       = $data['email'] ?? '';
+		include AMET_DIR . 'templates/unsubscribe.php';
+		exit;
+	}
+}

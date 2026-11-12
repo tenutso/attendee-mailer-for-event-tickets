@@ -1,0 +1,108 @@
+=== Attendee Mailer for Event Tickets ===
+Contributors: amontech
+Tags: event tickets, attendees, email, reminders, rsvp
+Requires at least: 6.5
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Email the attendees of your Event Tickets events: filtered messages, scheduling, automatic reminders, delivery logs and one-click unsubscribe.
+
+== Description ==
+
+Event Tickets can sell tickets and take RSVPs, but it can't email the people who registered. Attendee Mailer adds that, working with the attendee data Event Tickets already has.
+
+**Messages**
+
+* Write a message to the attendees of any event, with a live preview and a test send to yourself.
+* Choose who gets it: by ticket type, RSVP answer (going / not going), check-in status and order status. A live count shows how many emails will go out.
+* Personalise it with merge tags such as `{attendee_first_name}`, `{event_title}`, `{event_date}`, `{event_venue}` and `{my_tickets_link}`. Wrap optional text in `{if:event_venue}…{/if}` to show it only when there is a value.
+* Send now, schedule for later, or save as a draft. Drafts and scheduled messages can be edited, and any message can be copied as a new one.
+* Select attendees on the Event Tickets Attendees screen and use the **Email selected attendees** bulk action to message exactly those people.
+
+**Automatic reminders**
+
+* Create as many reminders as you like, each for one event or for all events: for example 1 day before the start, 2 hours before, or a thank-you and survey 1 hour after the end.
+* Each reminder has its own recipients, subject and message, and can be turned on or off.
+* Reminders follow date changes, skip times that have already passed, and are not sent once the event has started (or ended, for reminders during the event).
+* Events can opt out of the all-events reminders.
+
+**Delivery**
+
+* Emails are sent in the background with a per-minute limit, batches and automatic retries, so large lists don't time out or overload your mail provider.
+* Each message has a delivery log with counters, a progress bar, "resend failed" and a CSV export.
+* Uses Action Scheduler (bundled with Event Tickets) when available, otherwise WP-Cron.
+
+**Unsubscribe and privacy**
+
+* Every email has an unsubscribe link (from one event or all events) and, with an SMTP or mail service, a one-click List-Unsubscribe header for Gmail, Outlook and Apple Mail.
+* Opt-outs can be viewed, added and removed by editors.
+* Integrates with the WordPress personal data exporter and eraser. Erasing keeps a one-way hash of the address so the person stays unsubscribed.
+
+**Works with**
+
+* Event Tickets with **Tickets Commerce** and/or **RSVP**. The Events Calendar is optional (needed for reminders, which use event dates).
+* WooCommerce tickets (Event Tickets Plus) are not supported yet.
+
+== Installation ==
+
+1. Install and activate Event Tickets, then this plugin.
+2. Go to **Events → Messaging Settings** (or **Tickets → Messaging Settings** without The Events Calendar) to set the sender name and address, sending speed and unsubscribe footer.
+3. Go to **Events → Attendee Messages** to write your first message.
+4. To send automatic reminders, add them under **Attendee Messages → Reminders**, then turn on **Send automatic reminders** in Messaging Settings.
+
+For reliable delivery, send email through an SMTP server or mail service (for example with the WP Mail SMTP plugin) using an address on your own domain with SPF and DKIM set up.
+
+== Frequently Asked Questions ==
+
+= How fast are emails sent? =
+
+By default 30 per minute, in batches of 20. Change this under **Messaging Settings → Sending** to match your mail provider's limits. Sending runs in the background; while a message's page is open, it also keeps sending from the browser.
+
+= My scheduled messages and reminders go out late. =
+
+Background sending depends on WP-Cron or Action Scheduler, which only run when the site gets visits. On low-traffic sites, set up a real server cron job that runs WP-Cron every few minutes.
+
+= Who receives a message? =
+
+Recipients are worked out when sending starts, so a scheduled message or reminder also reaches people who registered after it was created. Each address gets one email even if it holds several tickets. People who unsubscribed are skipped and shown as "Opted out" in the delivery log.
+
+= Does unsubscribing stop ticket confirmations? =
+
+No. It only stops messages sent by this plugin. Ticket and order emails from Event Tickets are not affected.
+
+= Can I change the email layout? =
+
+Yes. Use the `amet_email_html` filter to change or replace the HTML wrapper.
+
+= Who can send messages? =
+
+Users who can edit others' posts and manage the event's attendees. Change the capability with the `amet_capability` filter. Reminders for all events can only be created by administrators.
+
+= Can I test without emailing attendees? =
+
+Use **Send a test to me** on the message screen. Developers can add `define( 'AMET_MAIL_CAPTURE', true );` to wp-config.php to write this plugin's emails to files instead of sending them (set `AMET_CAPTURE_DIR` to choose the folder, ideally outside the web root). Automatic reminders are paused while capture mode is on.
+
+= Does it work with WooCommerce tickets? =
+
+Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in a future version.
+
+== Screenshots ==
+
+1. Writing a message with recipient filters, merge tags and a live preview.
+2. A message's delivery log with progress and counters.
+3. The Reminders list.
+4. Editing a reminder.
+5. Reminders and planned sends on the event edit screen.
+
+== Changelog ==
+
+= 1.0.0 =
+* First public release.
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+First public release.

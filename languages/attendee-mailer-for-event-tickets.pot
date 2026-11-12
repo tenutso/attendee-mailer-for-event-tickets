@@ -1,0 +1,1666 @@
+# Copyright (C) 2026 AmonTech
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Attendee Mailer for Event Tickets 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/attendee-mailer-for-event-tickets\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-12T01:35:59+01:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: attendee-mailer-for-event-tickets\n"
+
+#. Plugin Name of the plugin
+#: attendee-mailer-for-event-tickets.php
+#: src/Privacy.php:34
+msgid "Attendee Mailer for Event Tickets"
+msgstr ""
+
+#. Description of the plugin
+#: attendee-mailer-for-event-tickets.php
+msgid "Email the attendees of Event Tickets events (Tickets Commerce and RSVP): filtered messages, drafts and scheduling, automatic reminders, delivery logs, CSV export and opt-outs."
+msgstr ""
+
+#. Author of the plugin
+#: attendee-mailer-for-event-tickets.php
+msgid "AmonTech"
+msgstr ""
+
+#: src/Admin/Ajax.php:32
+#: src/Admin/Integrations.php:87
+#: src/Admin/MessagesPage.php:304
+#: src/Messages/Composer.php:65
+msgid "You cannot message the attendees of this event."
+msgstr ""
+
+#: src/Admin/Ajax.php:87
+msgid "Enter a subject first."
+msgstr ""
+
+#. translators: %s: email subject.
+#: src/Admin/Ajax.php:90
+#, php-format
+msgid "[Test] %s"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Admin/Ajax.php:98
+#, php-format
+msgid "Test failed: %s"
+msgstr ""
+
+#. translators: %s: email address.
+#: src/Admin/Ajax.php:101
+#, php-format
+msgid "Test captured (capture mode) for %s"
+msgstr ""
+
+#. translators: %s: email address.
+#: src/Admin/Ajax.php:101
+#, php-format
+msgid "Test sent to %s"
+msgstr ""
+
+#: src/Admin/Export.php:31
+#: src/Admin/MessagesPage.php:266
+#: src/Admin/MessagesPage.php:388
+#: src/Messages/Composer.php:53
+msgid "Message not found."
+msgstr ""
+
+#: src/Admin/Integrations.php:34
+#: src/Admin/Integrations.php:41
+msgid "Message attendees"
+msgstr ""
+
+#: src/Admin/Integrations.php:48
+#: src/Admin/Integrations.php:83
+msgid "Email selected attendees"
+msgstr ""
+
+#: src/Admin/Integrations.php:83
+msgid "Select attendees of a single event to email them together."
+msgstr ""
+
+#: src/Admin/Menu.php:18
+#: src/Admin/MessagesPage.php:86
+msgid "Attendee Messages"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:21
+msgid "Draft"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:22
+msgid "Scheduled"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:23
+msgid "Preparing"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:24
+#: src/Settings.php:27
+msgid "Sending"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:25
+#: src/Admin/MessagesPage.php:46
+msgid "Completed"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:26
+#: src/Admin/MessagesPage.php:38
+#: src/Reminders/Planner.php:341
+msgid "Cancelled"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:27
+#: templates/admin/message.php:27
+#: templates/admin/message.php:68
+msgid "Failed"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:28
+#: templates/admin/message.php:26
+#: templates/admin/message.php:67
+msgid "Waiting"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:29
+#: src/Reminders/Planner.php:339
+#: templates/admin/message.php:25
+#: templates/admin/message.php:66
+#: templates/admin/message.php:109
+msgid "Sent"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:30
+#: src/Admin/MessagesPage.php:478
+#: src/Reminders/Planner.php:340
+#: templates/admin/message.php:28
+#: templates/admin/message.php:69
+msgid "Skipped"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:37
+#: templates/admin/message.php:29
+#: assets/js/compose.js:172
+msgid "Opted out"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:39
+msgid "Event already started"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:47
+msgid "Pending"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:48
+msgid "Approved"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:49
+msgid "Action required"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:50
+msgid "Created"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:51
+msgid "Not completed"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:52
+msgid "Denied"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:53
+msgid "Unknown"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:60
+msgid "Message"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:61
+msgid "Message (selected)"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:62
+#: src/Admin/RemindersPage.php:89
+#: src/Reminders/Metabox.php:63
+#: src/Reminders/Planner.php:400
+msgid "Reminder"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:77
+msgid "Sorry, you are not allowed to access this page."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:87
+#: src/Admin/MessagesPage.php:93
+msgid "New message"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:92
+msgid "History"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:94
+msgid "Reminders"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:95
+msgid "Upcoming sends"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:96
+msgid "Opt-outs"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:129
+#: templates/admin/message.php:37
+msgid "Message cancelled. Unsent emails will not be sent."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:130
+#: templates/admin/message.php:39
+msgid "Failed emails were queued again."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:131
+msgid "Address added to the opt-out list."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:132
+msgid "Opt-out removed."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:133
+msgid "Reminder skipped."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:134
+msgid "Draft saved."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:135
+msgid "Draft deleted."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:136
+msgid "Reminder saved."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:137
+msgid "Reminder turned on."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:138
+msgid "Reminder turned off. Its planned sends are cancelled."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:139
+msgid "Reminder duplicated. The copy is off until you turn it on."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:140
+msgid "Reminder deleted."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:199
+msgid "Upcoming"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:200
+msgid "Past"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:201
+msgid "Pages"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:259
+msgid "That attendee selection has expired. Select the attendees again."
+msgstr ""
+
+#. translators: %s: link to copy the message.
+#: src/Admin/MessagesPage.php:274
+#, php-format
+msgid "This message has already started sending and can no longer be changed. %s instead."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:275
+msgid "Use it as a new message"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:323
+msgid "That attendee selection has expired."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:337
+msgid "Enter a valid date and time for the scheduled message."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:412
+msgid "Message not found"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:432
+#: src/Admin/RemindersPage.php:115
+msgid "All events"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:437
+#: src/Admin/RemindersPage.php:86
+msgid "Filter"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:440
+#: src/Privacy.php:67
+#: src/Reminders/Planner.php:400
+#: templates/admin/compose.php:142
+#: templates/admin/reminder.php:147
+msgid "Subject"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:440
+#: src/Admin/RemindersPage.php:89
+#: src/Mail/MergeTags.php:23
+#: src/Privacy.php:66
+#: src/Reminders/Planner.php:400
+#: templates/admin/reminder.php:199
+msgid "Event"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:440
+msgid "Type"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:440
+#: src/Admin/RemindersPage.php:89
+#: src/Privacy.php:69
+#: src/Reminders/Metabox.php:63
+#: templates/admin/message.php:109
+#: templates/admin/reminder.php:199
+msgid "Status"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:440
+msgid "Time"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:440
+msgid "Delivered"
+msgstr ""
+
+#. translators: %s: link to the New message tab.
+#: src/Admin/MessagesPage.php:443
+#, php-format
+msgid "No messages yet. %s."
+msgstr ""
+
+#. translators: %s: link to the New message tab.
+#: src/Admin/MessagesPage.php:443
+msgid "Send the first one"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:455
+msgid "(no subject)"
+msgstr ""
+
+#. translators: %s: reminder name.
+#: src/Admin/MessagesPage.php:472
+#, php-format
+msgid "Reminder: %s"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:504
+msgid "Add an address"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:507
+msgid "name@example.com"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:510
+#: src/Admin/MessagesPage.php:539
+#: src/Privacy.php:83
+msgid "All event messages"
+msgstr ""
+
+#. translators: %s: event title.
+#: src/Admin/MessagesPage.php:514
+#, php-format
+msgid "Only: %s"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:520
+msgid "Add opt-out"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:527
+msgid "Search email"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:528
+msgid "Search"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:531
+#: src/Privacy.php:64
+#: src/Privacy.php:82
+#: templates/admin/message.php:109
+#: assets/js/compose.js:174
+msgid "Email"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:531
+#: src/Privacy.php:83
+msgid "Applies to"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:531
+msgid "Source"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:531
+msgid "Date"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:534
+msgid "No opt-outs."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:538
+msgid "Erased (hash kept)"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:542
+msgid "Remove this opt-out? The person may receive messages again."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:542
+msgid "Remove"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:553
+msgid "Added by an editor"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:554
+msgid "Unsubscribe link"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:555
+msgid "One-click unsubscribe"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:556
+msgid "Added with WP-CLI"
+msgstr ""
+
+#: src/Admin/MessagesPage.php:564
+#: src/Admin/MessagesPage.php:578
+msgid "Not allowed."
+msgstr ""
+
+#: src/Admin/MessagesPage.php:568
+msgid "Enter a valid email address."
+msgstr ""
+
+#: src/Admin/RemindersPage.php:69
+msgid "+ Add reminder"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:76
+msgid "All reminders"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:77
+#: src/Reminders/Metabox.php:46
+msgid "All-events reminders"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:89
+msgid "When"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:89
+msgid "Recipients"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:89
+msgid "Next send"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:92
+msgid "No reminders yet."
+msgstr ""
+
+#: src/Admin/RemindersPage.php:92
+msgid "Add the first one"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:108
+msgid "Edit"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:109
+#: templates/admin/reminder.php:187
+msgid "Duplicate"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:110
+msgid "Turn off"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:110
+msgid "Turn on"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:111
+#: templates/admin/reminder.php:188
+msgid "Delete this reminder? Its planned sends are cancelled; sent ones stay in History."
+msgstr ""
+
+#: src/Admin/RemindersPage.php:111
+#: templates/admin/reminder.php:188
+msgid "Delete"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:118
+msgid "On"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:118
+msgid "Off"
+msgstr ""
+
+#. translators: %d: number of further planned sends.
+#: src/Admin/RemindersPage.php:123
+#, php-format
+msgid "+%d more"
+msgstr ""
+
+#: src/Admin/RemindersPage.php:143
+#: src/Admin/RemindersPage.php:269
+#: src/Reminders/Planner.php:431
+msgid "Reminder not found."
+msgstr ""
+
+#: src/Admin/RemindersPage.php:163
+#: src/Admin/RemindersPage.php:222
+msgid "You cannot edit this reminder."
+msgstr ""
+
+#: src/Admin/RemindersPage.php:174
+msgid "You cannot add reminders for this event."
+msgstr ""
+
+#: src/Admin/RemindersPage.php:225
+msgid "You cannot add reminders for that event."
+msgstr ""
+
+#: src/Admin/RemindersPage.php:225
+msgid "Only administrators can create reminders for all events."
+msgstr ""
+
+#: src/Admin/RemindersPage.php:251
+msgid "Saved, but switched off: a reminder needs a subject and a message before it can be on."
+msgstr ""
+
+#. translators: %s: reminder name.
+#: src/Admin/RemindersPage.php:289
+#, php-format
+msgid "Copy of %s"
+msgstr ""
+
+#: src/Mail/Mailer.php:111
+msgid "wp_mail() returned false."
+msgstr ""
+
+#: src/Mail/MergeTags.php:21
+msgid "Attendee"
+msgstr ""
+
+#: src/Mail/MergeTags.php:22
+msgid "Ticket and order"
+msgstr ""
+
+#: src/Mail/MergeTags.php:24
+msgid "Links"
+msgstr ""
+
+#: src/Mail/MergeTags.php:25
+msgid "Site"
+msgstr ""
+
+#: src/Mail/MergeTags.php:127
+msgid "Alex Sample"
+msgstr ""
+
+#: src/Mail/MergeTags.php:128
+msgid "General admission"
+msgstr ""
+
+#: src/Messages/Composer.php:56
+msgid "This message has already started sending and can no longer be changed."
+msgstr ""
+
+#: src/Messages/Composer.php:62
+msgid "Choose an event."
+msgstr ""
+
+#: src/Messages/Composer.php:70
+msgid "Enter a subject and a message."
+msgstr ""
+
+#: src/Messages/Composer.php:73
+msgid "The scheduled time is in the past."
+msgstr ""
+
+#: src/Messages/Composer.php:91
+msgid "This message started sending while you were editing it, so your changes were not saved."
+msgstr ""
+
+#: src/Messages/Composer.php:98
+msgid "The message could not be saved."
+msgstr ""
+
+#: src/Messages/Repository.php:209
+msgid "Interrupted while sending; not retried to avoid a duplicate."
+msgstr ""
+
+#: src/Optout/Endpoint.php:28
+msgid "Invalid link."
+msgstr ""
+
+#: src/Plugin.php:15
+msgid "<strong>Attendee Mailer for Event Tickets</strong> needs the Event Tickets plugin to be active."
+msgstr ""
+
+#: src/Privacy.php:20
+#: src/Privacy.php:27
+msgid "Attendee messages"
+msgstr ""
+
+#: src/Privacy.php:35
+msgid "When you register for an event, we may email you about it: messages from the organisers, reminders before the event and a thank-you or survey afterwards."
+msgstr ""
+
+#: src/Privacy.php:36
+msgid "For each email we keep a delivery record with your name, email address, the event, your tickets and whether the email was sent."
+msgstr ""
+
+#: src/Privacy.php:37
+msgid "Every message has an unsubscribe link. If you unsubscribe, we keep your email address and a one-way hash of it so we do not email you again. If you ask us to erase your data, the address is deleted but the hash is kept so you stay unsubscribed."
+msgstr ""
+
+#: src/Privacy.php:61
+msgid "Event messages sent to you"
+msgstr ""
+
+#: src/Privacy.php:65
+#: templates/admin/message.php:109
+#: assets/js/compose.js:174
+msgid "Name"
+msgstr ""
+
+#: src/Privacy.php:68
+#: templates/admin/message.php:109
+#: assets/js/compose.js:174
+msgid "Tickets"
+msgstr ""
+
+#: src/Privacy.php:70
+msgid "Sent (UTC)"
+msgstr ""
+
+#: src/Privacy.php:79
+msgid "Event message opt-outs"
+msgstr ""
+
+#: src/Privacy.php:84
+msgid "Date (UTC)"
+msgstr ""
+
+#: src/Privacy.php:106
+msgid "A one-way hash of the address is kept so the person stays unsubscribed from event messages."
+msgstr ""
+
+#: src/Reminders/Metabox.php:16
+#: src/Reminders/Rules.php:45
+msgid "Attendee reminders"
+msgstr ""
+
+#: src/Reminders/Metabox.php:34
+msgid "<strong>Automatic reminders are not active site-wide</strong> (Events → Messaging Settings, or capture mode is on). Nothing below is sent until they are."
+msgstr ""
+
+#: src/Reminders/Metabox.php:35
+msgid "<strong>Automatic reminders are not active site-wide</strong> (Events → Messaging Settings). Nothing below is sent until they are."
+msgstr ""
+
+#: src/Reminders/Metabox.php:42
+msgid "Reminders for this event"
+msgstr ""
+
+#: src/Reminders/Metabox.php:43
+msgid "None yet."
+msgstr ""
+
+#: src/Reminders/Metabox.php:44
+msgid "+ Add reminder for this event"
+msgstr ""
+
+#: src/Reminders/Metabox.php:47
+msgid "None."
+msgstr ""
+
+#: src/Reminders/Metabox.php:49
+msgid "Don’t send all-events reminders for this event"
+msgstr ""
+
+#: src/Reminders/Metabox.php:55
+#: src/Settings.php:64
+msgid "Survey link"
+msgstr ""
+
+#. translators: %s: merge tag.
+#: src/Reminders/Metabox.php:55
+#, php-format
+msgid "(for %s)"
+msgstr ""
+
+#: src/Reminders/Metabox.php:61
+msgid "Planned and past sends"
+msgstr ""
+
+#: src/Reminders/Metabox.php:63
+#: src/Reminders/Planner.php:400
+#: templates/admin/reminder.php:199
+msgid "Send time"
+msgstr ""
+
+#: src/Reminders/Metabox.php:72
+#: templates/admin/message.php:98
+#: templates/admin/reminder.php:208
+msgid "Delivery log"
+msgstr ""
+
+#: src/Reminders/Metabox.php:75
+#: templates/admin/reminder.php:211
+msgid "Skip this send? It will not go out for this event date."
+msgstr ""
+
+#: src/Reminders/Metabox.php:75
+#: src/Reminders/Planner.php:417
+#: templates/admin/reminder.php:211
+msgid "Skip"
+msgstr ""
+
+#: src/Reminders/Metabox.php:83
+msgid "Message attendees now &rarr;"
+msgstr ""
+
+#: src/Reminders/Metabox.php:105
+msgid "(off)"
+msgstr ""
+
+#: src/Reminders/Planner.php:27
+msgid "Time had already passed when planned"
+msgstr ""
+
+#: src/Reminders/Planner.php:28
+msgid "Skipped by an editor"
+msgstr ""
+
+#: src/Reminders/Planner.php:29
+msgid "Skipped by a site filter"
+msgstr ""
+
+#: src/Reminders/Planner.php:30
+msgid "Event date changed"
+msgstr ""
+
+#: src/Reminders/Planner.php:31
+msgid "Turned off"
+msgstr ""
+
+#: src/Reminders/Planner.php:32
+msgid "Reminder deleted or moved to another event"
+msgstr ""
+
+#: src/Reminders/Planner.php:33
+msgid "Event skips all-events reminders"
+msgstr ""
+
+#: src/Reminders/Planner.php:34
+msgid "Event not published"
+msgstr ""
+
+#: src/Reminders/Planner.php:35
+msgid "Event has no tickets"
+msgstr ""
+
+#: src/Reminders/Planner.php:338
+msgid "Planned"
+msgstr ""
+
+#: src/Reminders/Planner.php:379
+msgid "Automatic reminders are paused while capture mode (AMET_MAIL_CAPTURE) is on. They will be planned when capture mode is removed."
+msgstr ""
+
+#: src/Reminders/Planner.php:382
+msgid "Automatic reminders are turned off, so none are planned or sent."
+msgstr ""
+
+#. translators: %s: link to the settings page.
+#: src/Reminders/Planner.php:386
+#, php-format
+msgid "Turn them on in %s."
+msgstr ""
+
+#: src/Reminders/Planner.php:387
+#: src/Settings.php:110
+#: src/Settings.php:163
+msgid "Messaging Settings"
+msgstr ""
+
+#: src/Reminders/Planner.php:403
+msgid "No reminders are planned."
+msgstr ""
+
+#: src/Reminders/Planner.php:417
+msgid "Skip this reminder? It will not be sent for this event date."
+msgstr ""
+
+#: src/Reminders/Rules.php:33
+msgid "minutes"
+msgstr ""
+
+#: src/Reminders/Rules.php:34
+msgid "hours"
+msgstr ""
+
+#: src/Reminders/Rules.php:35
+msgid "days"
+msgstr ""
+
+#: src/Reminders/Rules.php:157
+msgid "Enter a subject and a message before turning the reminder on."
+msgstr ""
+
+#: src/Reminders/Rules.php:228
+msgid "When the event ends"
+msgstr ""
+
+#: src/Reminders/Rules.php:228
+msgid "When the event starts"
+msgstr ""
+
+#. translators: %d: number of minutes.
+#: src/Reminders/Rules.php:233
+#, php-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of hours.
+#: src/Reminders/Rules.php:237
+#, php-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of days.
+#: src/Reminders/Rules.php:241
+#, php-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: amount of time, e.g. "2 days".
+#: src/Reminders/Rules.php:245
+#, php-format
+msgid "%s after the event ends"
+msgstr ""
+
+#. translators: %s: amount of time, e.g. "2 days".
+#: src/Reminders/Rules.php:245
+#, php-format
+msgid "%s after the event starts"
+msgstr ""
+
+#. translators: %s: amount of time, e.g. "2 days".
+#: src/Reminders/Rules.php:248
+#, php-format
+msgid "%s before the event ends"
+msgstr ""
+
+#. translators: %s: amount of time, e.g. "2 days".
+#: src/Reminders/Rules.php:248
+#, php-format
+msgid "%s before the event starts"
+msgstr ""
+
+#. translators: %d: number of ticket types.
+#: src/Reminders/Rules.php:259
+#, php-format
+msgid "%d ticket type"
+msgid_plural "%d ticket types"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Reminders/Rules.php:262
+msgid "everyone"
+msgstr ""
+
+#: src/Reminders/Rules.php:263
+msgid "checked in"
+msgstr ""
+
+#: src/Reminders/Rules.php:264
+msgid "not checked in"
+msgstr ""
+
+#: src/Reminders/Rules.php:267
+msgid "RSVP not going"
+msgstr ""
+
+#: src/Reminders/Rules.php:267
+msgid "all RSVP answers"
+msgstr ""
+
+#. translators: %s: comma-separated order statuses.
+#: src/Reminders/Rules.php:271
+#, php-format
+msgid "orders: %s"
+msgstr ""
+
+#. translators: %s: comma-separated order statuses.
+#: src/Reminders/Rules.php:271
+msgid "none"
+msgstr ""
+
+#: src/Reminders/Rules.php:289
+msgid "Deleted reminder"
+msgstr ""
+
+#: src/Settings.php:19
+msgid "Sender"
+msgstr ""
+
+#: src/Settings.php:21
+msgid "From name"
+msgstr ""
+
+#: src/Settings.php:21
+msgid "Leave empty to keep the site or SMTP plugin default."
+msgstr ""
+
+#: src/Settings.php:22
+msgid "From email"
+msgstr ""
+
+#: src/Settings.php:22
+msgid "Use an address on this site’s own domain. Leave empty to keep the site or SMTP plugin default."
+msgstr ""
+
+#: src/Settings.php:23
+msgid "Reply-To"
+msgstr ""
+
+#: src/Settings.php:29
+msgid "Emails per minute"
+msgstr ""
+
+#: src/Settings.php:29
+msgid "Keep this below your host’s or mail provider’s limit."
+msgstr ""
+
+#: src/Settings.php:30
+msgid "Batch size"
+msgstr ""
+
+#: src/Settings.php:31
+msgid "Attempts per email"
+msgstr ""
+
+#: src/Settings.php:32
+msgid "Retry delay (minutes)"
+msgstr ""
+
+#. translators: %s: site name.
+#: src/Settings.php:36
+#: templates/unsubscribe.php:49
+#: templates/unsubscribe.php:56
+msgid "Unsubscribe"
+msgstr ""
+
+#: src/Settings.php:38
+msgid "Add unsubscribe footer"
+msgstr ""
+
+#: src/Settings.php:38
+msgid "Added automatically when the message has no {unsubscribe_link}."
+msgstr ""
+
+#: src/Settings.php:39
+msgid "Footer text"
+msgstr ""
+
+#: src/Settings.php:41
+msgid "List-Unsubscribe header"
+msgstr ""
+
+#: src/Settings.php:45
+msgid "Automatic (only when mail is sent through SMTP or a mail service)"
+msgstr ""
+
+#: src/Settings.php:46
+msgid "Always"
+msgstr ""
+
+#: src/Settings.php:47
+msgid "Never"
+msgstr ""
+
+#: src/Settings.php:49
+msgid "Enables one-click unsubscribe in Gmail, Outlook and Apple Mail. PHP mail() limits header length, so Automatic leaves it out there."
+msgstr ""
+
+#: src/Settings.php:54
+msgid "Automatic reminders"
+msgstr ""
+
+#: src/Settings.php:56
+msgid "Send automatic reminders"
+msgstr ""
+
+#: src/Settings.php:56
+msgid "Master switch for the reminders under Attendee Messages → Reminders. While off, none are planned or sent. They also stay paused while capture mode is on."
+msgstr ""
+
+#: src/Settings.php:62
+msgid "Survey and data"
+msgstr ""
+
+#: src/Settings.php:64
+msgid "Used by {survey_link}. Each event can override it."
+msgstr ""
+
+#: src/Settings.php:65
+msgid "Delete data on uninstall"
+msgstr ""
+
+#: src/Settings.php:65
+msgid "When the plugin is deleted, remove all messages, delivery logs, reminder plans, opt-outs and settings. Tickets and attendees are never touched."
+msgstr ""
+
+#. translators: Default unsubscribe footer. Keep the {event_title} and {unsubscribe_link} tags.
+#: src/Settings.php:88
+msgid "You are receiving this email because you registered for {event_title}. <a href=\"{unsubscribe_link}\">Unsubscribe</a>."
+msgstr ""
+
+#. translators: %s: link to the Reminders tab.
+#: src/Settings.php:205
+#, php-format
+msgid "Create and edit reminders under %s."
+msgstr ""
+
+#: src/Settings.php:206
+msgid "Attendee Messages → Reminders"
+msgstr ""
+
+#. translators: %s: folder path.
+#: src/Settings.php:226
+#, php-format
+msgid "Capture mode is on (AMET_MAIL_CAPTURE). Attendee messages are written to files in %s and are <strong>not</strong> delivered."
+msgstr ""
+
+#. translators: %s: comma-separated email addresses.
+#: src/Settings.php:229
+#, php-format
+msgid "Except to: %s (AMET_CAPTURE_ALLOW), which are delivered normally."
+msgstr ""
+
+#: src/Settings.php:234
+msgid "No WP Mail SMTP configuration found. Messages are sent with WordPress’s default mailer."
+msgstr ""
+
+#: src/Settings.php:237
+msgid "WP Mail SMTP is set to the default PHP mailer. For bulk attendee messages, an SMTP server or mail service with SPF/DKIM on your domain is strongly recommended."
+msgstr ""
+
+#: src/Settings.php:240
+msgid "WP Mail SMTP has “Force From Email” turned on, so the From email set here is ignored. Reply-To still applies."
+msgstr ""
+
+#: src/Settings.php:243
+msgid "WP Mail SMTP has “Force From Name” turned on, so the From name set here is ignored."
+msgstr ""
+
+#: src/Settings.php:247
+msgid "Action Scheduler is not available; WP-Cron is used for background sending."
+msgstr ""
+
+#: templates/admin/compose.php:30
+msgid "Editing a draft. It will not be sent until you click <strong>Send message</strong>."
+msgstr ""
+
+#. translators: %s: date and time the message is scheduled for.
+#: templates/admin/compose.php:36
+#, php-format
+msgid "Editing a message scheduled for <strong>%s</strong>. Saving keeps it scheduled with your changes; <strong>Save draft</strong> takes it off the schedule."
+msgstr ""
+
+#. translators: 1: subject of the original message, 2: its type.
+#: templates/admin/compose.php:46
+#, php-format
+msgid "Copied from “%1$s” (%2$s). This is a new message; the original is unchanged."
+msgstr ""
+
+#: templates/admin/compose.php:63
+#: templates/admin/reminder.php:45
+msgid "1. Event"
+msgstr ""
+
+#: templates/admin/compose.php:69
+#: templates/admin/reminder.php:48
+msgid "Choose an event…"
+msgstr ""
+
+#: templates/admin/compose.php:79
+msgid "No events with tickets or RSVPs were found."
+msgstr ""
+
+#: templates/admin/compose.php:87
+msgid "2. Recipients"
+msgstr ""
+
+#. translators: %s: number of attendees.
+#: templates/admin/compose.php:93
+#, php-format
+msgid "Exact selection from the Attendees screen: <strong>%s</strong> attendee. Not going RSVPs in the selection are included."
+msgid_plural "Exact selection from the Attendees screen: <strong>%s</strong> attendees. Not going RSVPs in the selection are included."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/admin/compose.php:102
+#: templates/admin/reminder.php:103
+msgid "Ticket types"
+msgstr ""
+
+#: templates/admin/compose.php:106
+#: templates/admin/reminder.php:107
+msgid "Leave all unticked to include every ticket and RSVP."
+msgstr ""
+
+#: templates/admin/compose.php:111
+#: templates/admin/reminder.php:112
+msgid "RSVP answer"
+msgstr ""
+
+#: templates/admin/compose.php:112
+#: templates/admin/reminder.php:113
+msgid "Going"
+msgstr ""
+
+#: templates/admin/compose.php:113
+#: templates/admin/reminder.php:114
+msgid "Not going"
+msgstr ""
+
+#: templates/admin/compose.php:114
+#: templates/admin/reminder.php:115
+msgid "Both"
+msgstr ""
+
+#: templates/admin/compose.php:118
+#: templates/admin/reminder.php:119
+msgid "Check-in"
+msgstr ""
+
+#: templates/admin/compose.php:119
+#: templates/admin/reminder.php:120
+msgid "Everyone"
+msgstr ""
+
+#: templates/admin/compose.php:120
+#: templates/admin/reminder.php:121
+msgid "Checked in"
+msgstr ""
+
+#: templates/admin/compose.php:121
+#: templates/admin/reminder.php:122
+msgid "Not checked in"
+msgstr ""
+
+#: templates/admin/compose.php:125
+#: templates/admin/reminder.php:126
+msgid "Order status"
+msgstr ""
+
+#: templates/admin/compose.php:135
+#: templates/admin/reminder.php:136
+#: assets/js/compose.js:180
+msgid "Show recipients"
+msgstr ""
+
+#: templates/admin/compose.php:140
+msgid "3. Message"
+msgstr ""
+
+#. translators: 1: example conditional block, 2: tag name suffix.
+#: templates/admin/compose.php:156
+#, php-format
+msgid "Wrap optional content in %1$s to show it only when the tag has a value. Links: use a tag ending in %2$s as the URL."
+msgstr ""
+
+#: templates/admin/compose.php:173
+msgid "4. Preview"
+msgstr ""
+
+#: templates/admin/compose.php:174
+#: templates/admin/reminder.php:173
+msgid "Subject:"
+msgstr ""
+
+#: templates/admin/compose.php:175
+#: templates/admin/reminder.php:174
+msgid "Email preview"
+msgstr ""
+
+#: templates/admin/compose.php:177
+#: templates/admin/reminder.php:176
+msgid "Send a test to me"
+msgstr ""
+
+#. translators: %s: the current user's email address.
+#: templates/admin/compose.php:184
+#, php-format
+msgid "The preview and test use the first recipient’s details. Tests go to %s, have “[Test]” in the subject and are not recorded in history."
+msgstr ""
+
+#: templates/admin/compose.php:192
+msgid "5. Send"
+msgstr ""
+
+#: templates/admin/compose.php:193
+msgid "Send now"
+msgstr ""
+
+#: templates/admin/compose.php:194
+msgid "Schedule for later"
+msgstr ""
+
+#: templates/admin/compose.php:200
+msgid "Recipients are worked out when sending starts, so a scheduled message also reaches people who register after scheduling."
+msgstr ""
+
+#. translators: %s: comma-separated email addresses.
+#: templates/admin/compose.php:206
+#, php-format
+msgid "Capture mode is on: emails are written to files, not delivered, except to %s."
+msgstr ""
+
+#: templates/admin/compose.php:208
+msgid "Capture mode is on: emails are written to files, not delivered."
+msgstr ""
+
+#: templates/admin/compose.php:214
+msgid "Save scheduled message"
+msgstr ""
+
+#: templates/admin/compose.php:214
+#: assets/js/compose.js:79
+msgid "Send message"
+msgstr ""
+
+#: templates/admin/compose.php:215
+#: templates/admin/compose.php:224
+msgid "Save draft"
+msgstr ""
+
+#: templates/admin/compose.php:217
+#: templates/admin/message.php:79
+msgid "Delete this draft?"
+msgstr ""
+
+#: templates/admin/compose.php:217
+#: templates/admin/message.php:79
+msgid "Delete draft"
+msgstr ""
+
+#: templates/admin/message.php:24
+msgid "All"
+msgstr ""
+
+#: templates/admin/message.php:32
+msgid "&larr; Attendee Messages"
+msgstr ""
+
+#. translators: %s: date and time.
+#: templates/admin/message.php:50
+#, php-format
+msgid "Saved %s"
+msgstr ""
+
+#. translators: %s: date and time.
+#: templates/admin/message.php:53
+#, php-format
+msgid "Scheduled for %s"
+msgstr ""
+
+#. translators: %s: date and time.
+#: templates/admin/message.php:56
+#, php-format
+msgid "Started %s"
+msgstr ""
+
+#. translators: %s: user display name.
+#: templates/admin/message.php:61
+#, php-format
+msgid "by %s"
+msgstr ""
+
+#: templates/admin/message.php:70
+msgid "Total"
+msgstr ""
+
+#: templates/admin/message.php:75
+msgid "Edit draft"
+msgstr ""
+
+#: templates/admin/message.php:75
+msgid "Edit message"
+msgstr ""
+
+#: templates/admin/message.php:77
+msgid "Use as new message"
+msgstr ""
+
+#: templates/admin/message.php:82
+msgid "Cancel this message? Emails already sent are not affected."
+msgstr ""
+
+#: templates/admin/message.php:82
+msgid "Cancel message"
+msgstr ""
+
+#: templates/admin/message.php:85
+msgid "Resend failed emails"
+msgstr ""
+
+#: templates/admin/message.php:87
+msgid "Export CSV"
+msgstr ""
+
+#: templates/admin/message.php:89
+msgid "Sending continues in the background. While this page is open it also keeps sending."
+msgstr ""
+
+#: templates/admin/message.php:93
+msgid "Message content"
+msgstr ""
+
+#: templates/admin/message.php:109
+msgid "Attempts"
+msgstr ""
+
+#: templates/admin/message.php:109
+msgid "Error"
+msgstr ""
+
+#: templates/admin/message.php:112
+msgid "Recipients are worked out when sending starts."
+msgstr ""
+
+#: templates/admin/message.php:112
+msgid "No recipients in this view."
+msgstr ""
+
+#: templates/admin/message.php:116
+msgid "(erased)"
+msgstr ""
+
+#. translators: %s: time.
+#: templates/admin/message.php:121
+#, php-format
+msgid "Retry at %s"
+msgstr ""
+
+#: templates/admin/reminder.php:30
+msgid "&larr; All reminders"
+msgstr ""
+
+#. translators: %s: reminder name.
+#: templates/admin/reminder.php:31
+#, php-format
+msgid "Edit reminder: %s"
+msgstr ""
+
+#. translators: %s: reminder name.
+#: templates/admin/reminder.php:31
+msgid "Add reminder"
+msgstr ""
+
+#: templates/admin/reminder.php:51
+msgid "All events (site-wide)"
+msgstr ""
+
+#: templates/admin/reminder.php:62
+msgid "Sent for every published event with tickets, unless an event opts out in its “Attendee reminders” box."
+msgstr ""
+
+#: templates/admin/reminder.php:69
+msgid "2. When"
+msgstr ""
+
+#: templates/admin/reminder.php:71
+msgid "<strong>Name</strong> (shown in lists; optional)"
+msgstr ""
+
+#: templates/admin/reminder.php:75
+msgctxt "reminder timing: Send [2] [days] [before] the event [starts]"
+msgid "Send"
+msgstr ""
+
+#: templates/admin/reminder.php:83
+msgctxt "reminder timing"
+msgid "before"
+msgstr ""
+
+#: templates/admin/reminder.php:84
+msgctxt "reminder timing"
+msgid "after"
+msgstr ""
+
+#: templates/admin/reminder.php:86
+msgctxt "reminder timing"
+msgid "the event"
+msgstr ""
+
+#: templates/admin/reminder.php:88
+msgctxt "reminder timing"
+msgid "starts"
+msgstr ""
+
+#: templates/admin/reminder.php:89
+msgctxt "reminder timing"
+msgid "ends"
+msgstr ""
+
+#. translators: %s: date and time.
+#: templates/admin/reminder.php:93
+#, php-format
+msgid "For this event: %s."
+msgstr ""
+
+#: templates/admin/reminder.php:95
+msgid "A reminder before the start is not sent once the event has started; one during the event is not sent after it ends. A time that has already passed is skipped, not sent late."
+msgstr ""
+
+#: templates/admin/reminder.php:99
+msgid "3. Recipients"
+msgstr ""
+
+#: templates/admin/reminder.php:138
+msgid "This is who matches today. Recipients are worked out again when the reminder is sent, so later registrations are included."
+msgstr ""
+
+#: templates/admin/reminder.php:140
+msgid "Recipients are worked out for each event when the reminder is sent."
+msgstr ""
+
+#: templates/admin/reminder.php:145
+msgid "4. Message"
+msgstr ""
+
+#. translators: %s: example conditional block.
+#: templates/admin/reminder.php:157
+#, php-format
+msgid "Wrap optional content in %s to show it only when the tag has a value."
+msgstr ""
+
+#: templates/admin/reminder.php:169
+msgid "5. Preview"
+msgstr ""
+
+#. translators: %s: event title.
+#: templates/admin/reminder.php:171
+#, php-format
+msgid "Previewed with %s."
+msgstr ""
+
+#: templates/admin/reminder.php:182
+msgid "6. Save"
+msgstr ""
+
+#: templates/admin/reminder.php:183
+msgid "<strong>On</strong> — send this reminder when it is due"
+msgstr ""
+
+#: templates/admin/reminder.php:185
+msgid "Save reminder"
+msgstr ""
+
+#: templates/admin/reminder.php:197
+msgid "Sends"
+msgstr ""
+
+#. translators: %s: site name.
+#: templates/unsubscribe.php:23
+#, php-format
+msgid "Email preferences – %s"
+msgstr ""
+
+#: templates/unsubscribe.php:36
+msgid "This link is not valid"
+msgstr ""
+
+#. translators: %s: site name.
+#: templates/unsubscribe.php:37
+#, php-format
+msgid "The unsubscribe link may be incomplete. Please copy the full link from the email, or contact %s."
+msgstr ""
+
+#: templates/unsubscribe.php:39
+msgid "You have been unsubscribed"
+msgstr ""
+
+#. translators: 1: email address, 2: site name.
+#: templates/unsubscribe.php:42
+#, php-format
+msgid "%1$s will no longer receive event messages from %2$s."
+msgstr ""
+
+#. translators: 1: email address, 2: event title.
+#: templates/unsubscribe.php:44
+#, php-format
+msgid "%1$s will no longer receive messages about %2$s."
+msgstr ""
+
+#: templates/unsubscribe.php:47
+#: templates/unsubscribe.php:58
+msgid "Ticket and order confirmation emails are not affected."
+msgstr ""
+
+#. translators: %s: email address.
+#: templates/unsubscribe.php:50
+#, php-format
+msgid "Stop event messages to %s:"
+msgstr ""
+
+#. translators: %s: event title.
+#: templates/unsubscribe.php:53
+#, php-format
+msgid "Only messages about %s"
+msgstr ""
+
+#. translators: %s: site name.
+#: templates/unsubscribe.php:55
+#, php-format
+msgid "All event messages from %s"
+msgstr ""
+
+#: assets/js/compose.js:79
+msgid "Schedule message"
+msgstr ""
+
+#: assets/js/compose.js:134
+msgid "Counting recipients…"
+msgstr ""
+
+#: assets/js/compose.js:138
+msgid "Could not count recipients."
+msgstr ""
+
+#. translators: %d: number of attendees.
+#: assets/js/compose.js:144
+#, js-format
+msgid "%d attendee matched"
+msgid_plural "%d attendees matched"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of addresses.
+#: assets/js/compose.js:147
+#, js-format
+msgid "%d duplicate address merged"
+msgid_plural "%d duplicate addresses merged"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of people.
+#: assets/js/compose.js:151
+#, js-format
+msgid "%d person opted out"
+msgid_plural "%d people opted out"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of attendees.
+#: assets/js/compose.js:155
+#, js-format
+msgid "%d attendee with no valid email"
+msgid_plural "%d attendees with no valid email"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of emails.
+#: assets/js/compose.js:158
+#, js-format
+msgid "%d email will be sent"
+msgid_plural "%d emails will be sent"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/compose.js:168
+msgid "No recipients."
+msgstr ""
+
+#: assets/js/compose.js:180
+msgid "Hide recipients"
+msgstr ""
+
+#: assets/js/compose.js:182
+msgid "Loading…"
+msgstr ""
+
+#: assets/js/compose.js:259
+msgid "Sending…"
+msgstr ""
+
+#: assets/js/compose.js:261
+msgid "Sent."
+msgstr ""
+
+#: assets/js/compose.js:261
+#: assets/js/compose.js:263
+msgid "Failed."
+msgstr ""
+
+#: assets/js/compose.js:292
+msgid "Schedule this message? Recipients are worked out when it starts sending."
+msgstr ""
+
+#. translators: %d: number of recipients.
+#: assets/js/compose.js:295
+#, js-format
+msgid "Send this message to %d recipient now?"
+msgid_plural "Send this message to %d recipients now?"
+msgstr[0] ""
+msgstr[1] ""
