@@ -1,0 +1,300 @@
+<?php
+/**
+ * Reminders: each one is an amet_reminder post targeting one event or all events.
+ *
+ * post_title = name, post_content = body, post_status publish = on / draft = off.
+ * Meta: _amet_event_id (0 = all events), _amet_filters (recipient filters), _amet_value,
+ * _amet_unit, _amet_direction (before|after), _amet_anchor (start|end), _amet_subject.
+ *
+ * As a rule array, a reminder's id is 'p' . post ID; that id keys the amet_reminders plan rows.
+ */
+
+namespace AttendeeMailer\Reminders;
+
+use AttendeeMailer\Attendees\Resolver;
+
+defined( 'ABSPATH' ) || exit;
+
+class Rules {
+
+	const POST_TYPE = 'amet_reminder';
+
+	/** Event meta: this event ignores all-events reminders. */
+	const SKIP_GLOBAL = '_amet_skip_global';
+
+	const UNITS = array(
+		'minutes' => MINUTE_IN_SECONDS,
+		'hours'   => HOUR_IN_SECONDS,
+		'days'    => DAY_IN_SECONDS,
+	);
+
+	public static function unit_labels() {
+		return array(
+			'minutes' => __( 'minutes', 'attendee-mailer-for-event-tickets' ),
+			'hours'   => __( 'hours', 'attendee-mailer-for-event-tickets' ),
+			'days'    => __( 'days', 'attendee-mailer-for-event-tickets' ),
+		);
+	}
+
+	/** A reminder before the start may still go out this long after the start. */
+	const START_GRACE = 10 * MINUTE_IN_SECONDS;
+
+	public static function register() {
+		add_action( 'init', function () {
+			register_post_type( self::POST_TYPE, array(
+				'label'           => __( 'Attendee reminders', 'attendee-mailer-for-event-tickets' ),
+				'public'          => false,
+				'show_ui'         => false,
+				'rewrite'         => false,
+				'query_var'       => false,
+				'supports'        => array( 'title', 'editor', 'revisions' ),
+				'capability_type' => 'post',
+			) );
+		} );
+	}
+
+	/**
+	 * Reminders stay off in capture mode: a captured reminder would be marked sent
+	 * and never reach attendees once capture is turned off.
+	 */
+	public static function active() {
+		if ( \AttendeeMailer\Mail\Mailer::capture_mode() && ! ( defined( 'AMET_CAPTURE_REMINDERS' ) && AMET_CAPTURE_REMINDERS ) ) {
+			return false;
+		}
+		return (bool) amet_option( 'reminders_active' );
+	}
+
+	public static function skips_global( $event_id ) {
+		return (bool) get_post_meta( $event_id, self::SKIP_GLOBAL, true );
+	}
+
+	/**
+	 * Rule array for a reminder post.
+	 */
+	public static function from_post( $post ) {
+		$post = get_post( $post );
+		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
+			return null;
+		}
+		$m = function ( $key, $default ) use ( $post ) {
+			$v = get_post_meta( $post->ID, $key, true );
+			return '' === $v ? $default : $v;
+		};
+		return array(
+			'id'        => 'p' . $post->ID,
+			'post_id'   => (int) $post->ID,
+			'label'     => $post->post_title,
+			'enabled'   => 'publish' === $post->post_status,
+			'event_id'  => (int) $m( '_amet_event_id', 0 ),
+			'filters'   => Resolver::sanitize_filters( (array) $m( '_amet_filters', array() ) ),
+			'value'     => (int) $m( '_amet_value', 1 ),
+			'unit'      => isset( self::UNITS[ $m( '_amet_unit', '' ) ] ) ? $m( '_amet_unit', '' ) : 'days',
+			'direction' => 'after' === $m( '_amet_direction', '' ) ? 'after' : 'before',
+			'anchor'    => 'end' === $m( '_amet_anchor', '' ) ? 'end' : 'start',
+			'subject'   => (string) $m( '_amet_subject', '' ),
+			'body'      => $post->post_content,
+		);
+	}
+
+	public static function get( $post_id ) {
+		return self::from_post( $post_id );
+	}
+
+	/**
+	 * Reminders (on and off), optionally only those for one event or for all events (0).
+	 *
+	 * @param int|null $event_id Null for every reminder.
+	 * @return array[] Rule arrays, keyed by id.
+	 */
+	public static function query( $event_id = null ) {
+		$args = array(
+			'post_type'      => self::POST_TYPE,
+			'post_status'    => array( 'publish', 'draft' ),
+			'posts_per_page' => -1,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+		);
+		if ( null !== $event_id ) {
+			$args['meta_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery
+				array(
+					'key'   => '_amet_event_id',
+					'value' => (int) $event_id,
+					'type'  => 'NUMERIC',
+				),
+			);
+		}
+		$out = array();
+		foreach ( get_posts( $args ) as $post ) {
+			$rule               = self::from_post( $post );
+			$out[ $rule['id'] ] = $rule;
+		}
+		return $out;
+	}
+
+	/**
+	 * Reminders that apply to an event: its own, plus all-events ones unless it skips them.
+	 */
+	public static function for_event( $event_id ) {
+		$rules = self::query( (int) $event_id );
+		if ( ! self::skips_global( $event_id ) ) {
+			$rules += self::query( 0 );
+		}
+		return (array) apply_filters( 'amet_event_reminder_rules', $rules, $event_id );
+	}
+
+	/**
+	 * Create or update a reminder.
+	 *
+	 * @param array $data label, enabled, event_id, filters, value, unit, direction, anchor, subject, body.
+	 * @return int|\WP_Error Post ID.
+	 */
+	public static function save( $data, $post_id = 0 ) {
+		$enabled = ! empty( $data['enabled'] );
+		$subject = sanitize_text_field( $data['subject'] ?? '' );
+		$body    = wp_kses_post( $data['body'] ?? '' );
+		if ( $enabled && ( '' === $subject || '' === trim( wp_strip_all_tags( $body ) ) ) ) {
+			return new \WP_Error( 'amet_empty', __( 'Enter a subject and a message before turning the reminder on.', 'attendee-mailer-for-event-tickets' ) );
+		}
+		$postarr = array(
+			'post_type'    => self::POST_TYPE,
+			'post_title'   => sanitize_text_field( $data['label'] ?? '' ),
+			'post_content' => $body,
+			'post_status'  => $enabled ? 'publish' : 'draft',
+		);
+		if ( $post_id ) {
+			$postarr['ID'] = (int) $post_id;
+		}
+		$id = wp_insert_post( wp_slash( $postarr ), true );
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
+		$filters = Resolver::sanitize_filters( $data['filters'] ?? array() );
+		unset( $filters['attendee_ids'] );
+		$event_id = (int) ( $data['event_id'] ?? 0 );
+		if ( ! $event_id ) {
+			$filters['tickets'] = array(); // Ticket types differ per event.
+		}
+		update_post_meta( $id, '_amet_event_id', $event_id );
+		update_post_meta( $id, '_amet_filters', $filters );
+		update_post_meta( $id, '_amet_value', min( 1000, absint( $data['value'] ?? 0 ) ) );
+		update_post_meta( $id, '_amet_unit', isset( self::UNITS[ $data['unit'] ?? '' ] ) ? $data['unit'] : 'days' );
+		update_post_meta( $id, '_amet_direction', 'after' === ( $data['direction'] ?? '' ) ? 'after' : 'before' );
+		update_post_meta( $id, '_amet_anchor', 'end' === ( $data['anchor'] ?? '' ) ? 'end' : 'start' );
+		update_post_meta( $id, '_amet_subject', $subject );
+		return (int) $id;
+	}
+
+	public static function offset( $rule ) {
+		return max( 0, (int) $rule['value'] ) * ( self::UNITS[ $rule['unit'] ] ?? HOUR_IN_SECONDS );
+	}
+
+	private static function event_ts( $event_id, $which ) {
+		$v = get_post_meta( $event_id, 'end' === $which ? '_EventEndDateUTC' : '_EventStartDateUTC', true );
+		return $v ? strtotime( $v . ' UTC' ) : null;
+	}
+
+	/**
+	 * UTC timestamp when a reminder is due for an event, or null if the event has no dates.
+	 */
+	public static function due( $event_id, $rule ) {
+		$anchor = self::event_ts( $event_id, $rule['anchor'] );
+		if ( null === $anchor ) {
+			return null;
+		}
+		return 'after' === $rule['direction'] ? $anchor + self::offset( $rule ) : $anchor - self::offset( $rule );
+	}
+
+	/**
+	 * Latest time a reminder may still go out, or null for no limit.
+	 * Before start: until shortly after the start. During the event: until the end. After the end: no limit.
+	 */
+	public static function expires( $event_id, $rule ) {
+		if ( 'start' === $rule['anchor'] && 'before' === $rule['direction'] ) {
+			$start = self::event_ts( $event_id, 'start' );
+			return $start ? $start + self::START_GRACE : null;
+		}
+		if ( 'after' === $rule['direction'] && 'end' === $rule['anchor'] ) {
+			return null;
+		}
+		return self::event_ts( $event_id, 'end' );
+	}
+
+	public static function describe( $rule ) {
+		$n     = (int) $rule['value'];
+		$end   = 'end' === $rule['anchor'];
+		$after = 'after' === $rule['direction'];
+		if ( 0 === $n ) {
+			return $end ? __( 'When the event ends', 'attendee-mailer-for-event-tickets' ) : __( 'When the event starts', 'attendee-mailer-for-event-tickets' );
+		}
+		switch ( $rule['unit'] ) {
+			case 'minutes':
+				/* translators: %d: number of minutes. */
+				$amount = sprintf( _n( '%d minute', '%d minutes', $n, 'attendee-mailer-for-event-tickets' ), $n );
+				break;
+			case 'hours':
+				/* translators: %d: number of hours. */
+				$amount = sprintf( _n( '%d hour', '%d hours', $n, 'attendee-mailer-for-event-tickets' ), $n );
+				break;
+			default:
+				/* translators: %d: number of days. */
+				$amount = sprintf( _n( '%d day', '%d days', $n, 'attendee-mailer-for-event-tickets' ), $n );
+		}
+		if ( $after ) {
+			/* translators: %s: amount of time, e.g. "2 days". */
+			return sprintf( $end ? __( '%s after the event ends', 'attendee-mailer-for-event-tickets' ) : __( '%s after the event starts', 'attendee-mailer-for-event-tickets' ), $amount );
+		}
+		/* translators: %s: amount of time, e.g. "2 days". */
+		return sprintf( $end ? __( '%s before the event ends', 'attendee-mailer-for-event-tickets' ) : __( '%s before the event starts', 'attendee-mailer-for-event-tickets' ), $amount );
+	}
+
+	/**
+	 * Short summary of who a reminder goes to.
+	 */
+	public static function describe_recipients( $rule ) {
+		$f     = $rule['filters'];
+		$parts = array();
+		if ( $f['tickets'] && $rule['event_id'] ) {
+			/* translators: %d: number of ticket types. */
+			$parts[] = sprintf( _n( '%d ticket type', '%d ticket types', count( $f['tickets'] ), 'attendee-mailer-for-event-tickets' ), count( $f['tickets'] ) );
+		}
+		$parts[] = array(
+			'all' => __( 'everyone', 'attendee-mailer-for-event-tickets' ),
+			'in'  => __( 'checked in', 'attendee-mailer-for-event-tickets' ),
+			'out' => __( 'not checked in', 'attendee-mailer-for-event-tickets' ),
+		)[ $f['checkin'] ];
+		if ( 'going' !== $f['rsvp'] ) {
+			$parts[] = 'not_going' === $f['rsvp'] ? __( 'RSVP not going', 'attendee-mailer-for-event-tickets' ) : __( 'all RSVP answers', 'attendee-mailer-for-event-tickets' );
+		}
+		if ( array( 'completed' ) !== $f['statuses'] ) {
+			/* translators: %s: comma-separated order statuses. */
+			$parts[] = sprintf( __( 'orders: %s', 'attendee-mailer-for-event-tickets' ), $f['statuses'] ? implode( ', ', $f['statuses'] ) : __( 'none', 'attendee-mailer-for-event-tickets' ) );
+		}
+		return implode( ' · ', $parts );
+	}
+
+	public static function label( $rule ) {
+		return '' !== ( $rule['label'] ?? '' ) ? $rule['label'] : self::describe( $rule );
+	}
+
+	/**
+	 * Display name for a plan row's rule key.
+	 */
+	public static function label_for( $event_id, $rule_key ) {
+		if ( preg_match( '/^p(\d+)$/', (string) $rule_key, $m ) ) {
+			$rule = self::get( (int) $m[1] );
+			if ( $rule ) {
+				return self::label( $rule );
+			}
+			return __( 'Deleted reminder', 'attendee-mailer-for-event-tickets' );
+		}
+		return (string) $rule_key;
+	}
+
+	/**
+	 * Who may create or edit a reminder for this target. All-events reminders affect every event.
+	 */
+	public static function user_can_edit( $event_id ) {
+		return $event_id ? amet_user_can_message( $event_id ) : current_user_can( 'manage_options' );
+	}
+}

@@ -1,0 +1,14 @@
+/.git
+/.github
+/.distignore
+/.gitignore
+/node_modules
+/vendor
+/tests
+/tools
+/assets-wporg
+/composer.json
+/composer.lock
+/phpcs.xml
+/phpcs.xml.dist
+/README.md
