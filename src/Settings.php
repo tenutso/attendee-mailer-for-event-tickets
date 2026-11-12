@@ -161,6 +161,7 @@ class Settings {
 		?>
 		<div class="wrap amet-settings">
 			<h1><?php esc_html_e( 'Messaging Settings', 'attendee-mailer-for-event-tickets' ); ?></h1>
+			<?php settings_errors(); // Pages outside the Settings menu must show the "Settings saved." notice themselves. ?>
 			<?php self::mail_health(); ?>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'amet_settings' ); ?>
