@@ -59,6 +59,8 @@ class Endpoint {
 		status_header( $data ? 200 : 400 );
 		$event_title = $data && $data['event_id'] ? get_the_title( $data['event_id'] ) : '';
 		$email       = $data['email'] ?? '';
+		// This page is standalone (no theme, no wp_head), so print only our own stylesheet in its <head>.
+		wp_enqueue_style( 'amet-unsubscribe', AMET_URL . 'assets/css/unsubscribe.css', array(), AMET_VERSION );
 		include AMET_DIR . 'templates/unsubscribe.php';
 		exit;
 	}
