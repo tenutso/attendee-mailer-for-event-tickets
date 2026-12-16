@@ -41,6 +41,7 @@ $statuses = $resolved
 	<input type="hidden" name="prev_event_id" value="<?php echo (int) max( 0, $event_id ); ?>">
 	<input type="hidden" name="preview_event_id" value="<?php echo (int) $preview_event; ?>">
 	<input type="hidden" name="amet_do" value="" id="amet-do">
+	<input type="hidden" name="amet_kind" value="reminder">
 
 	<section class="amet-card">
 		<h2><?php esc_html_e( '1. Event', 'attendee-mailer-for-event-tickets' ); ?></h2>
@@ -167,6 +168,10 @@ $statuses = $resolved
 			<label><input type="checkbox" name="late" value="1" <?php checked( ! empty( $rule['late'] ) ); ?>> <?php esc_html_e( 'Also send to people who register after this reminder went out (until the event starts)', 'attendee-mailer-for-event-tickets' ); ?></label>
 		</p>
 		<p class="description"><?php esc_html_e( 'Without this, people who register after the reminder was sent don’t get it. With it, they get it within a few minutes of registering, or of their order being completed. Nobody gets it twice.', 'attendee-mailer-for-event-tickets' ); ?></p>
+		<p>
+			<label><input type="checkbox" name="service" value="1" <?php checked( ! empty( $rule['service'] ) ); ?>> <?php esc_html_e( 'Service message: also send to people who unsubscribed from all event messages', 'attendee-mailer-for-event-tickets' ); ?></label>
+		</p>
+		<p class="description"><?php esc_html_e( 'For reminders with access details, such as a meeting link. People who unsubscribed from this event, or from its reminders, still don’t get it. The email always ends with a short note and a link to stop reminders for this event.', 'attendee-mailer-for-event-tickets' ); ?></p>
 	</section>
 
 	<section class="amet-card">

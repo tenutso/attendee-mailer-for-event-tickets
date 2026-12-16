@@ -200,18 +200,21 @@ class CLI {
 	 *
 	 * [--event=<id>]
 	 * : Limit an added opt-out to one event (default: all events).
+	 *
+	 * [--reminders]
+	 * : Opt out of automatic reminders only (default: all messages).
 	 */
 	public function optout( $args, $assoc ) {
 		switch ( $args[0] ) {
 			case 'add':
-				Store::add( $args[1], (int) ( $assoc['event'] ?? 0 ), 'cli' ) ? WP_CLI::success( 'Added.' ) : WP_CLI::error( 'Invalid email.' );
+				Store::add( $args[1], (int) ( $assoc['event'] ?? 0 ), 'cli', null, empty( $assoc['reminders'] ) ? 'all' : 'reminders' ) ? WP_CLI::success( 'Added.' ) : WP_CLI::error( 'Invalid email.' );
 				break;
 			case 'remove':
 				Store::remove( (int) $args[1] ) ? WP_CLI::success( 'Removed.' ) : WP_CLI::error( 'Not found.' );
 				break;
 			default:
 				list( $rows ) = Store::query( '', 1, 500 );
-				$rows ? WP_CLI\Utils\format_items( 'table', array_map( 'get_object_vars', $rows ), array( 'id', 'email', 'event_id', 'source', 'created_at' ) ) : WP_CLI::log( 'No opt-outs.' );
+				$rows ? WP_CLI\Utils\format_items( 'table', array_map( 'get_object_vars', $rows ), array( 'id', 'email', 'event_id', 'kind', 'source', 'created_at' ) ) : WP_CLI::log( 'No opt-outs.' );
 		}
 	}
 }

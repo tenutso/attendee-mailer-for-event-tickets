@@ -44,7 +44,7 @@ Event Tickets can sell tickets and take RSVPs, but it can't email the people who
 
 **Unsubscribe and privacy**
 
-* Every email has an unsubscribe link (from one event or all events) and, with an SMTP or mail service, a one-click List-Unsubscribe header for Gmail, Outlook and Apple Mail.
+* Every email has an unsubscribe link: stop one event's reminders, all messages about one event, or all event messages. With an SMTP or mail service, there is also a one-click List-Unsubscribe header for Gmail, Outlook and Apple Mail.
 * Opt-outs can be viewed, added and removed by editors.
 * Integrates with the WordPress personal data exporter and eraser. Erasing keeps a one-way hash of the address so the person stays unsubscribed.
 
@@ -112,6 +112,14 @@ With The Events Calendar Pro's virtual events, use `{virtual_url}` for the event
 
 Without Pro, store the link in a custom field and use `{meta:KEY}` instead.
 
+= Can people stop reminders but keep other messages? =
+
+Yes. The unsubscribe page offers three choices: **Only automatic reminders about** the event, **All messages about** the event, or **All event messages** from the site. When the link comes from a reminder, the first choice is preselected; the one-click unsubscribe in Gmail, Outlook and Apple Mail also stops only that event's reminders. Editors can add reminder-only opt-outs under **Opt-outs**, and WP-CLI has `wp attendee-mailer optout add EMAIL --event=ID --reminders`.
+
+= Can a reminder reach people who unsubscribed from general messages? =
+
+Yes, if you tick **Service message** on the reminder. Use it for reminders that carry access details, such as the meeting link for an online session, so registrants don't lose them by unsubscribing from your other messages. A service reminder still skips people who unsubscribed from that event, or from that event's reminders. It always ends with a short note: "You are getting this reminder because you registered for … Stop reminders for this event."
+
 = Does unsubscribing stop ticket confirmations? =
 
 No. It only stops messages sent by this plugin. Ticket and order emails from Event Tickets are not affected.
@@ -157,6 +165,9 @@ Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in 
 * New: `{meta:KEY}` merge tag for an event's custom fields, with the `amet_allowed_meta_key` filter for private (underscore) fields.
 * Fix: the unsubscribe link in a preview or test email was the first attendee's, so clicking it in a test unsubscribed that attendee. It is now for the person testing.
 * Docs: how reminders behave with recurring events and Series Passes (first occurrence only, not tested with Pro), and how to turn on automatic updates.
+* New: unsubscribe from one event's automatic reminders only, from the unsubscribe page, one-click unsubscribe, the Opt-outs screen or WP-CLI (`--reminders`).
+* New: per-reminder "Service message" option: sent even to people who unsubscribed from all event messages (but not from that event), always with a short opt-out note.
+* Database: the opt-out table gets a `kind` column (upgraded automatically).
 * New: per-reminder option to also send it to people who register after it went out, until the event starts.
 * New: `{add_to_calendar_link}` (.ics) and `{google_calendar_link}` merge tags.
 * New: `{event_end_date}`, `{event_end_time}` and `{event_timezone}` merge tags.

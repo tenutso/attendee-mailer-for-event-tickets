@@ -160,6 +160,7 @@ class RemindersPage {
 				'body'      => '',
 				'scope'     => Rules::sanitize_scope( array() ),
 				'late'      => false,
+				'service'   => false,
 			);
 		}
 		if ( $id && ! Rules::user_can_edit( $rule['event_id'] ) ) {
@@ -307,6 +308,7 @@ class RemindersPage {
 			'label'     => sanitize_text_field( wp_unslash( $_POST['label'] ?? '' ) ),
 			'enabled'   => ! empty( $_POST['enabled'] ),
 			'late'      => ! empty( $_POST['late'] ),
+			'service'   => ! empty( $_POST['service'] ),
 			'event_id'  => $event_id,
 			'filters'   => $filters,
 			'value'     => absint( $_POST['value'] ?? 0 ),

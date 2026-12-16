@@ -53,7 +53,10 @@ class Resolver {
 	 *   recipients: array[], summary: array, status_counts: array, tickets: array, has_rsvp: bool
 	 * }
 	 */
-	public static function resolve( $event_id, $filters ) {
+	/**
+	 * @param array $context Opt-out context (see Store::is_opted_out()); empty for a message.
+	 */
+	public static function resolve( $event_id, $filters, $context = array() ) {
 		$filters  = self::sanitize_filters( $filters );
 		$selected = ! empty( $filters['attendee_ids'] );
 		$all      = Normalizer::for_event( $event_id, $selected ? $filters['attendee_ids'] : array() );
@@ -138,7 +141,7 @@ class Resolver {
 		foreach ( $groups as $g ) {
 			$g['order_ids'] = array_values( $g['order_ids'] );
 			$g['tickets']   = array_values( $g['tickets'] );
-			$g['opted_out'] = Store::is_opted_out( $g['email'], $event_id );
+			$g['opted_out'] = Store::is_opted_out( $g['email'], $event_id, $context );
 			if ( $g['opted_out'] ) {
 				++$opted_out;
 			}

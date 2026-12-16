@@ -80,7 +80,7 @@ class Privacy {
 					'item_id'     => 'amet-optout-' . $o->id,
 					'data'        => array(
 						array( 'name' => __( 'Email', 'attendee-mailer-for-event-tickets' ), 'value' => (string) $o->email ),
-						array( 'name' => __( 'Applies to', 'attendee-mailer-for-event-tickets' ), 'value' => $o->event_id ? get_the_title( $o->event_id ) : __( 'All event messages', 'attendee-mailer-for-event-tickets' ) ),
+						array( 'name' => __( 'Applies to', 'attendee-mailer-for-event-tickets' ), 'value' => \AttendeeMailer\Optout\Store::describe( $o ) ),
 						array( 'name' => __( 'Date (UTC)', 'attendee-mailer-for-event-tickets' ), 'value' => $o->created_at ),
 					),
 				);

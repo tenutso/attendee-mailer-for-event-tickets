@@ -6,7 +6,8 @@
  * Meta: _amet_event_id (0 = all events), _amet_filters (recipient filters), _amet_value,
  * _amet_unit, _amet_direction (before|after), _amet_anchor (start|end), _amet_subject,
  * _amet_scope (all-events reminders only: categories, tags and organizers it is limited to),
- * _amet_late (1: also send to people who register after it went out, until the event starts).
+ * _amet_late (1: also send to people who register after it went out, until the event starts),
+ * _amet_service (1: service message, sent even to people who unsubscribed from all messages).
  *
  * As a rule array, a reminder's id is 'p' . post ID; that id keys the amet_reminders plan rows.
  */
@@ -100,6 +101,7 @@ class Rules {
 			'body'      => $post->post_content,
 			'scope'     => self::sanitize_scope( $m( '_amet_scope', array() ) ),
 			'late'      => (bool) $m( '_amet_late', 0 ),
+			'service'   => (bool) $m( '_amet_service', 0 ),
 		);
 	}
 
@@ -287,7 +289,7 @@ class Rules {
 	/**
 	 * Create or update a reminder.
 	 *
-	 * @param array $data label, enabled, event_id, filters, value, unit, direction, anchor, subject, body, scope, late.
+	 * @param array $data label, enabled, event_id, filters, value, unit, direction, anchor, subject, body, scope, late, service.
 	 * @return int|\WP_Error Post ID.
 	 */
 	public static function save( $data, $post_id = 0 ) {
@@ -333,6 +335,7 @@ class Rules {
 		update_post_meta( $id, '_amet_anchor', 'end' === ( $data['anchor'] ?? '' ) ? 'end' : 'start' );
 		update_post_meta( $id, '_amet_subject', $subject );
 		update_post_meta( $id, '_amet_late', empty( $data['late'] ) ? 0 : 1 );
+		update_post_meta( $id, '_amet_service', empty( $data['service'] ) ? 0 : 1 );
 		update_post_meta( $id, '_amet_scope', $event_id ? self::sanitize_scope( array() ) : self::sanitize_scope( $data['scope'] ?? array() ) );
 		return (int) $id;
 	}
@@ -417,6 +420,9 @@ class Rules {
 		)[ $f['checkin'] ];
 		if ( 'going' !== $f['rsvp'] ) {
 			$parts[] = 'not_going' === $f['rsvp'] ? __( 'RSVP not going', 'attendee-mailer-for-event-tickets' ) : __( 'all RSVP answers', 'attendee-mailer-for-event-tickets' );
+		}
+		if ( ! empty( $rule['service'] ) ) {
+			$parts[] = __( 'service message', 'attendee-mailer-for-event-tickets' );
 		}
 		if ( array( 'completed' ) !== $f['statuses'] ) {
 			/* translators: %s: comma-separated order statuses. */

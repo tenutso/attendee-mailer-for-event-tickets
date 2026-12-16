@@ -16,7 +16,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'AMET_VERSION', '1.0.0' );
-define( 'AMET_DB_VERSION', 1 );
+define( 'AMET_DB_VERSION', 2 );
 define( 'AMET_FILE', __FILE__ );
 define( 'AMET_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AMET_URL', plugin_dir_url( __FILE__ ) );

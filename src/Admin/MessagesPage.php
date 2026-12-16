@@ -517,6 +517,7 @@ class MessagesPage {
 						<?php endforeach; ?>
 					</select>
 				</p>
+				<p><label><input type="checkbox" name="kind" value="reminders"> <?php esc_html_e( 'Automatic reminders only', 'attendee-mailer-for-event-tickets' ); ?></label></p>
 				<?php submit_button( __( 'Add opt-out', 'attendee-mailer-for-event-tickets' ), 'secondary', '', false ); ?>
 			</form>
 		</div>
@@ -536,7 +537,7 @@ class MessagesPage {
 			<?php foreach ( $rows as $o ) : ?>
 				<tr>
 					<td><?php echo $o->email ? esc_html( $o->email ) : '<em>' . esc_html__( 'Erased (hash kept)', 'attendee-mailer-for-event-tickets' ) . '</em>'; ?></td>
-					<td><?php echo $o->event_id ? esc_html( get_the_title( $o->event_id ) ) : esc_html__( 'All event messages', 'attendee-mailer-for-event-tickets' ); ?></td>
+					<td><?php echo esc_html( Store::describe( $o ) ); ?></td>
 					<td><?php echo esc_html( self::source_label( $o->source ) ); ?></td>
 					<td><?php echo esc_html( amet_local_time( $o->created_at ) ); ?></td>
 					<td><a class="amet-confirm" data-confirm="<?php esc_attr_e( 'Remove this opt-out? The person may receive messages again.', 'attendee-mailer-for-event-tickets' ); ?>" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=amet_optout_remove&id=' . $o->id ), 'amet_optout_remove_' . $o->id ) ); ?>"><?php esc_html_e( 'Remove', 'attendee-mailer-for-event-tickets' ); ?></a></td>
@@ -567,7 +568,7 @@ class MessagesPage {
 		if ( ! is_email( $email ) ) {
 			self::back( array( 'tab' => 'optouts' ), __( 'Enter a valid email address.', 'attendee-mailer-for-event-tickets' ) );
 		}
-		Store::add( $email, absint( $_POST['event_id'] ?? 0 ), 'admin' );
+		Store::add( $email, absint( $_POST['event_id'] ?? 0 ), 'admin', null, 'reminders' === sanitize_key( wp_unslash( $_POST['kind'] ?? '' ) ) ? 'reminders' : 'all' );
 		self::back( array( 'tab' => 'optouts' ), '', 'optout_added' );
 	}
 

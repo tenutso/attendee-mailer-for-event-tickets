@@ -3,7 +3,8 @@
  * Unsubscribe page.
  *
  * @var array|null $data
- * @var string     $done        '', 'event' or 'all'
+ * @var string     $done        '', 'reminders', 'event' or 'all'
+ * @var bool       $reminder    The link came from an automatic reminder.
  * @var string     $event_title
  * @var string     $email
  * @var string     $token
@@ -35,6 +36,8 @@ $site = get_bloginfo( 'name' );
 			<p>
 				<?php if ( 'all' === $done ) : ?>
 					<?php /* translators: 1: email address, 2: site name. */ printf( esc_html__( '%1$s will no longer receive event messages from %2$s.', 'attendee-mailer-for-event-tickets' ), '<strong>' . esc_html( $email ) . '</strong>', esc_html( $site ) ); ?>
+				<?php elseif ( 'reminders' === $done ) : ?>
+					<?php /* translators: 1: email address, 2: event title. */ printf( esc_html__( '%1$s will no longer receive automatic reminders about %2$s. Other messages about it still arrive.', 'attendee-mailer-for-event-tickets' ), '<strong>' . esc_html( $email ) . '</strong>', esc_html( $event_title ) ); ?>
 				<?php else : ?>
 					<?php /* translators: 1: email address, 2: event title. */ printf( esc_html__( '%1$s will no longer receive messages about %2$s.', 'attendee-mailer-for-event-tickets' ), '<strong>' . esc_html( $email ) . '</strong>', esc_html( $event_title ) ); ?>
 				<?php endif; ?>
@@ -49,7 +52,8 @@ $site = get_bloginfo( 'name' );
 			<form method="post">
 				<?php wp_nonce_field( 'amet_unsub_' . md5( $token ), 'amet_unsub_nonce', false ); ?>
 				<?php if ( $event_title ) : ?>
-					<label><input type="radio" name="scope" value="event" checked> <?php /* translators: %s: event title. */ echo esc_html( sprintf( __( 'Only messages about %s', 'attendee-mailer-for-event-tickets' ), $event_title ) ); ?></label>
+					<label><input type="radio" name="scope" value="reminders" <?php checked( ! empty( $reminder ) ); ?>> <?php /* translators: %s: event title. */ echo esc_html( sprintf( __( 'Only automatic reminders about %s', 'attendee-mailer-for-event-tickets' ), $event_title ) ); ?></label>
+					<label><input type="radio" name="scope" value="event" <?php checked( empty( $reminder ) ); ?>> <?php /* translators: %s: event title. */ echo esc_html( sprintf( __( 'All messages about %s', 'attendee-mailer-for-event-tickets' ), $event_title ) ); ?></label>
 				<?php endif; ?>
 				<label><input type="radio" name="scope" value="all" <?php checked( ! $event_title ); ?>> <?php /* translators: %s: site name. */ echo esc_html( sprintf( __( 'All event messages from %s', 'attendee-mailer-for-event-tickets' ), $site ) ); ?></label>
 				<button type="submit"><?php esc_html_e( 'Unsubscribe', 'attendee-mailer-for-event-tickets' ); ?></button>

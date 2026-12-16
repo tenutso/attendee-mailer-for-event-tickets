@@ -84,13 +84,15 @@ class Install {
 			email VARCHAR(190) NULL,
 			email_hash CHAR(64) NOT NULL,
 			event_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+			kind VARCHAR(12) NOT NULL DEFAULT 'all',
 			source VARCHAR(20) NOT NULL DEFAULT '',
 			message_id BIGINT(20) UNSIGNED NULL,
 			created_by BIGINT(20) UNSIGNED NULL,
 			created_at DATETIME NOT NULL,
 			PRIMARY KEY  (id),
-			UNIQUE KEY hash_event (email_hash,event_id)
+			UNIQUE KEY hash_event_kind (email_hash,event_id,kind)
 		) $collate;" );
+		self::drop_index( $optouts, 'hash_event' ); // 1.0 key without kind; dbDelta never drops keys.
 
 		dbDelta( "CREATE TABLE $reminders (
 			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -113,6 +115,19 @@ class Install {
 		update_option( 'amet_db_version', AMET_DB_VERSION );
 	}
 
+
+	/**
+	 * Drop an index if it exists.
+	 */
+	private static function drop_index( $table, $index ) {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+		$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW INDEX FROM %i WHERE Key_name = %s', $table, $index ) );
+		if ( $exists ) {
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i DROP INDEX %i', $table, $index ) );
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+	}
 
 	public static function deactivate() {
 		Queue\Scheduler::unschedule_all();

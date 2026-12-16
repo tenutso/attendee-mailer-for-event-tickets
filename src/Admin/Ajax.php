@@ -35,9 +35,21 @@ class Ajax {
 		return array( $event_id, $filters );
 	}
 
+	/**
+	 * Opt-out context of the posted form: the reminder editor sends amet_kind=reminder.
+	 */
+	private static function posted_context() {
+		// phpcs:disable WordPress.Security.NonceVerification -- checked in compose_input().
+		return array(
+			'type'    => 'reminder' === sanitize_key( wp_unslash( $_POST['amet_kind'] ?? '' ) ) ? 'reminder' : 'message',
+			'service' => ! empty( $_POST['service'] ),
+		);
+		// phpcs:enable WordPress.Security.NonceVerification
+	}
+
 	public static function recipients() {
 		list( $event_id, $filters ) = self::compose_input();
-		$res = Resolver::resolve( $event_id, $filters );
+		$res = Resolver::resolve( $event_id, $filters, self::posted_context() );
 		$out = array( 'summary' => $res['summary'] );
 		if ( ! empty( $_POST['show'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			$out['list'] = array_map( function ( $r ) {
@@ -56,7 +68,7 @@ class Ajax {
 	 * Build the email for the first sendable recipient (or a sample).
 	 */
 	private static function build_first( $event_id, $filters ) {
-		$res   = Resolver::resolve( $event_id, $filters );
+		$res   = Resolver::resolve( $event_id, $filters, self::posted_context() );
 		$first = null;
 		foreach ( $res['recipients'] as $r ) {
 			if ( ! $r['opted_out'] ) {
@@ -71,7 +83,8 @@ class Ajax {
 		// Previews and tests show a real attendee's details, but their unsubscribe link must be
 		// for the person testing: clicking it in a test email must not unsubscribe the attendee.
 		$values['unsubscribe_link'] = \AttendeeMailer\Optout\Tokens::url( wp_get_current_user()->user_email, $event_id, 0 );
-		return Mailer::build( $subject, $body, $values, $event_id );
+		$context = self::posted_context();
+		return Mailer::build( $subject, $body, $values, $event_id, array( 'service' => 'reminder' === $context['type'] && $context['service'] ) );
 	}
 
 	public static function preview() {

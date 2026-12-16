@@ -44,7 +44,7 @@ class Runner {
 		}
 		$msg = Repository::get( $id );
 		try {
-			$resolved = Resolver::resolve( $msg->event_id, $msg->filters );
+			$resolved = Resolver::resolve( $msg->event_id, $msg->filters, Store::context_for_message( $msg ) );
 			Repository::insert_recipients( $id, $resolved['recipients'] );
 		} catch ( \Throwable $e ) {
 			Repository::update( $id, array(
@@ -139,13 +139,15 @@ class Runner {
 
 	private static function process( $row ) {
 		static $messages = array();
+		static $contexts = array();
 		$mid = (int) $row->message_id;
 		if ( ! isset( $messages[ $mid ] ) ) {
 			$messages[ $mid ] = Repository::get( $mid );
+			$contexts[ $mid ] = Store::context_for_message( $messages[ $mid ] );
 		}
 		$msg = $messages[ $mid ];
 
-		if ( Store::is_opted_out( $row->email, $msg->event_id ) ) {
+		if ( Store::is_opted_out( $row->email, $msg->event_id, $contexts[ $mid ] ) ) {
 			Repository::update_recipient( $row->id, array(
 				'status'      => 'skipped',
 				'skip_reason' => 'opted_out',
@@ -166,7 +168,7 @@ class Runner {
 
 		$context = (array) json_decode( (string) $row->context, true );
 		$values  = MergeTags::values( $msg->event_id, $context, $mid );
-		$email   = Mailer::build( $msg->subject, $msg->body, $values, (int) $msg->event_id );
+		$email   = Mailer::build( $msg->subject, $msg->body, $values, (int) $msg->event_id, array( 'service' => $contexts[ $mid ]['service'] ) );
 		$result  = Mailer::send( $row->email, $email, array(
 			'event_id'   => (int) $msg->event_id,
 			'message_id' => $mid,

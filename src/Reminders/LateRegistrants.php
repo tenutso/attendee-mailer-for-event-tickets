@@ -154,7 +154,7 @@ class LateRegistrants {
 		if ( $msg->expires_at && strtotime( $msg->expires_at . ' UTC' ) <= amet_now() ) {
 			return 0;
 		}
-		$resolved = Resolver::resolve( $msg->event_id, $msg->filters );
+		$resolved = Resolver::resolve( $msg->event_id, $msg->filters, \AttendeeMailer\Optout\Store::context_for_message( $msg ) );
 		Repository::insert_recipients( $message_id, $resolved['recipients'] );
 		$counts = Repository::refresh_counts( $message_id );
 		$added  = max( 0, (int) $counts['total'] - (int) $msg->total );
