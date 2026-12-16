@@ -198,6 +198,21 @@
 		} );
 	}, 500 );
 
+	// Reminders: the preview event (all-events reminders) and the service setting change the preview and count.
+	var previewEvent = document.getElementById( 'amet-preview-event' );
+	if ( previewEvent ) {
+		previewEvent.addEventListener( 'change', refreshPreview );
+	}
+	var service = form.querySelector( 'input[name="service"]' );
+	if ( service ) {
+		service.addEventListener( 'change', function () {
+			refreshPreview();
+			if ( 'function' === typeof refreshRecipients ) {
+				refreshRecipients();
+			}
+		} );
+	}
+
 	subject.addEventListener( 'input', refreshPreview );
 	subject.addEventListener( 'focus', function () {
 		lastField = 'subject';

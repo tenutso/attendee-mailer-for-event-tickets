@@ -134,7 +134,7 @@ Users who can edit others' posts and manage the event's attendees. Change the ca
 
 = Can I test without emailing attendees? =
 
-Use **Send a test to me** on the message screen. Developers can add `define( 'AMET_MAIL_CAPTURE', true );` to wp-config.php to write this plugin's emails to files instead of sending them (set `AMET_CAPTURE_DIR` to choose the folder, ideally outside the web root). Automatic reminders are paused while capture mode is on.
+Use **Send a test to me** on the message or reminder screen. It uses the event's real details and its first attendee's name and tickets, goes only to your own address, and is not recorded in History; its unsubscribe link is for your own address. For a reminder for all events, choose which event to preview and test with. Developers can add `define( 'AMET_MAIL_CAPTURE', true );` to wp-config.php to write this plugin's emails to files instead of sending them (set `AMET_CAPTURE_DIR` to choose the folder, ideally outside the web root). Automatic reminders are paused while capture mode is on.
 
 = Does it work with recurring events and series? =
 
@@ -163,6 +163,7 @@ Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in 
 = 1.1.0 =
 * New: limit an all-events reminder to some event categories, tags or organizers.
 * New: `{meta:KEY}` merge tag for an event's custom fields, with the `amet_allowed_meta_key` filter for private (underscore) fields.
+* New: choose the event used to preview and test an all-events reminder (defaults to an upcoming event in the reminder's categories, tags or organizers).
 * Fix: the unsubscribe link in a preview or test email was the first attendee's, so clicking it in a test unsubscribed that attendee. It is now for the person testing.
 * Docs: how reminders behave with recurring events and Series Passes (first occurrence only, not tested with Pro), and how to turn on automatic updates.
 * New: unsubscribe from one event's automatic reminders only, from the unsubscribe page, one-click unsubscribe, the Opt-outs screen or WP-CLI (`--reminders`).

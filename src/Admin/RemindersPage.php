@@ -180,7 +180,7 @@ class RemindersPage {
 		}
 
 		$events        = self::events();
-		$preview_event = $rule['event_id'] > 0 ? $rule['event_id'] : self::preview_event( $events );
+		$preview_event = $rule['event_id'] > 0 ? $rule['event_id'] : self::preview_event( $events, $rule );
 		$resolved      = $rule['event_id'] > 0 ? Resolver::resolve( $rule['event_id'], $rule['filters'] ) : null;
 		$plans         = $id ? self::plans( $rule ) : array();
 		include AMET_DIR . 'templates/admin/reminder.php';
@@ -258,12 +258,17 @@ class RemindersPage {
 	}
 
 	/**
-	 * Event whose data fills the preview of an all-events reminder: the next upcoming one, else the latest.
+	 * Event whose data fills the preview of an all-events reminder: the next upcoming one in the
+	 * reminder's scope, else the latest; else any event.
 	 */
-	private static function preview_event( $events ) {
-		foreach ( array( 'Upcoming', 'Past' ) as $g ) {
-			if ( ! empty( $events[ $g ] ) ) {
-				return (int) array_key_first( $events[ $g ] );
+	private static function preview_event( $events, $rule ) {
+		foreach ( array( true, false ) as $scoped ) {
+			foreach ( array( 'Upcoming', 'Past' ) as $g ) {
+				foreach ( array_keys( $events[ $g ] ?? array() ) as $eid ) {
+					if ( ! $scoped || Rules::in_scope( $rule, $eid ) ) {
+						return (int) $eid;
+					}
+				}
 			}
 		}
 		return 0;

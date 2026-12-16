@@ -39,7 +39,6 @@ $statuses = $resolved
 	<input type="hidden" name="action" value="amet_save_reminder">
 	<input type="hidden" name="reminder_id" value="<?php echo (int) $rule['post_id']; ?>">
 	<input type="hidden" name="prev_event_id" value="<?php echo (int) max( 0, $event_id ); ?>">
-	<input type="hidden" name="preview_event_id" value="<?php echo (int) $preview_event; ?>">
 	<input type="hidden" name="amet_do" value="" id="amet-do">
 	<input type="hidden" name="amet_kind" value="reminder">
 
@@ -201,8 +200,22 @@ $statuses = $resolved
 
 	<section class="amet-card">
 		<h2><?php esc_html_e( '5. Preview', 'attendee-mailer-for-event-tickets' ); ?></h2>
-		<?php if ( 0 === $event_id && $preview_event ) : ?>
-			<p class="description"><?php /* translators: %s: event title. */ echo esc_html( sprintf( __( 'Previewed with %s.', 'attendee-mailer-for-event-tickets' ), get_the_title( $preview_event ) ) ); ?></p>
+		<?php if ( 0 === $event_id && $events ) : ?>
+			<p>
+				<label for="amet-preview-event"><strong><?php esc_html_e( 'Preview and test with', 'attendee-mailer-for-event-tickets' ); ?></strong></label><br>
+				<select name="preview_event_id" id="amet-preview-event">
+					<?php foreach ( $events as $group => $items ) : ?>
+						<optgroup label="<?php echo esc_attr( MessagesPage::group_label( $group ) ); ?>">
+							<?php foreach ( $items as $eid => $item ) : ?>
+								<option value="<?php echo (int) $eid; ?>" <?php selected( $preview_event, $eid ); ?>><?php echo esc_html( $item[0] ); ?></option>
+							<?php endforeach; ?>
+						</optgroup>
+					<?php endforeach; ?>
+				</select>
+			</p>
+			<p class="description"><?php esc_html_e( 'The preview and test use this event’s details and its first attendee. Nothing is recorded, and the test goes only to you.', 'attendee-mailer-for-event-tickets' ); ?></p>
+		<?php else : ?>
+			<input type="hidden" name="preview_event_id" value="<?php echo (int) $preview_event; ?>">
 		<?php endif; ?>
 		<p><strong><?php esc_html_e( 'Subject:', 'attendee-mailer-for-event-tickets' ); ?></strong> <span id="amet-preview-subject"></span></p>
 		<iframe id="amet-preview" class="amet-preview" sandbox="" title="<?php esc_attr_e( 'Email preview', 'attendee-mailer-for-event-tickets' ); ?>"></iframe>
