@@ -128,6 +128,16 @@ Users who can edit others' posts and manage the event's attendees. Change the ca
 
 Use **Send a test to me** on the message screen. Developers can add `define( 'AMET_MAIL_CAPTURE', true );` to wp-config.php to write this plugin's emails to files instead of sending them (set `AMET_CAPTURE_DIR` to choose the folder, ideally outside the web root). Automatic reminders are paused while capture mode is on.
 
+= Does it work with recurring events and series? =
+
+Not fully yet, and it has not been tested with The Events Calendar Pro. Reminders are planned from an event's start date as stored on the event. With Pro, a recurring event keeps all its occurrences under one event, so reminders are planned for the first occurrence only, not for each later one. Changing one occurrence re-plans the event as a whole. Series Passes (tickets sold for a whole series) belong to the series rather than to an event, so you can message their holders, but automatic reminders don't apply to them.
+
+For a session that repeats, for example every month, create each session as its own event with its own tickets, for example by duplicating last month's event. Each event then gets its own reminders, and an all-events reminder limited to the sessions' category covers every new session automatically.
+
+= Can the plugin update itself automatically? =
+
+Yes, through WordPress itself: on the **Plugins** screen, click **Enable auto-updates** in the plugin's row. WordPress then installs new versions of this plugin automatically. The plugin doesn't turn this on by itself; it's your choice.
+
 = Does it work with WooCommerce tickets? =
 
 Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in a future version.
@@ -145,6 +155,7 @@ Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in 
 = 1.1.0 =
 * New: limit an all-events reminder to some event categories, tags or organizers.
 * New: `{meta:KEY}` merge tag for an event's custom fields, with the `amet_allowed_meta_key` filter for private (underscore) fields.
+* Docs: how reminders behave with recurring events and Series Passes (first occurrence only, not tested with Pro), and how to turn on automatic updates.
 * New: per-reminder option to also send it to people who register after it went out, until the event starts.
 * New: `{add_to_calendar_link}` (.ics) and `{google_calendar_link}` merge tags.
 * New: `{event_end_date}`, `{event_end_time}` and `{event_timezone}` merge tags.
