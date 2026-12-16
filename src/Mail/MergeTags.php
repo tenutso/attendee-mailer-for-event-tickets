@@ -54,7 +54,7 @@ class MergeTags {
 			__( 'Attendee', 'attendee-mailer-for-event-tickets' )         => array( 'attendee_name', 'attendee_first_name', 'attendee_email' ),
 			__( 'Ticket and order', 'attendee-mailer-for-event-tickets' ) => array( 'ticket_name', 'ticket_count', 'order_id' ),
 			__( 'Event', 'attendee-mailer-for-event-tickets' )            => array( 'event_title', 'event_date', 'event_time', 'event_end_date', 'event_end_time', 'event_timezone', 'event_venue' ),
-			__( 'Links', 'attendee-mailer-for-event-tickets' )            => array( 'event_link', 'my_tickets_link', 'unsubscribe_link', 'survey_link' ),
+			__( 'Links', 'attendee-mailer-for-event-tickets' )            => array( 'event_link', 'my_tickets_link', 'add_to_calendar_link', 'google_calendar_link', 'unsubscribe_link', 'survey_link' ),
 			__( 'Site', 'attendee-mailer-for-event-tickets' )             => array( 'site_name' ),
 		);
 		if ( self::has_virtual_events() ) {
@@ -156,7 +156,7 @@ class MergeTags {
 			'my_tickets_link' => $my_tickets,
 			'survey_link'     => (string) $survey,
 			'site_name'       => html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ),
-		) + self::virtual_context( $event_id );
+		) + self::calendar_links( $event_id, $is_event ) + self::virtual_context( $event_id );
 		return self::$event_cache[ $event_id ];
 	}
 
@@ -173,6 +173,34 @@ class MergeTags {
 			return $start ? wp_date( 'T', strtotime( $start . ' UTC' ) ) : '';
 		}
 		return (string) \Tribe__Events__Timezones::get_event_timezone_abbr( $event_id );
+	}
+
+	/**
+	 * The Events Calendar's own export links for one event: an .ics file (Apple Calendar, Outlook,
+	 * Google Calendar import) and an "add to Google Calendar" page.
+	 *
+	 * @return array{add_to_calendar_link:string,google_calendar_link:string}
+	 */
+	private static function calendar_links( $event_id, $is_event ) {
+		$out = array(
+			'add_to_calendar_link' => '',
+			'google_calendar_link' => '',
+		);
+		if ( ! $is_event ) {
+			return $out;
+		}
+		// The post ID argument exists since The Events Calendar 6.1.1; before that the function only reads the loop.
+		$out['add_to_calendar_link'] = function_exists( 'tribe_get_single_ical_link' ) && class_exists( 'Tribe__Events__Main' ) && version_compare( \Tribe__Events__Main::VERSION, '6.1.1', '>=' )
+			? (string) tribe_get_single_ical_link( $event_id )
+			: add_query_arg( 'ical', 1, get_permalink( $event_id ) );
+		if ( function_exists( 'tribe_get_gcal_link' ) ) {
+			try {
+				$out['google_calendar_link'] = (string) tribe_get_gcal_link( $event_id );
+			} catch ( \Throwable $e ) {
+				$out['google_calendar_link'] = '';
+			}
+		}
+		return $out;
 	}
 
 	public static function flush_event( $event_id ) {
