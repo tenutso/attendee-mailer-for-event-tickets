@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Attendee Mailer for Event Tickets
  * Description:       Email the attendees of Event Tickets events (Tickets Commerce and RSVP): filtered messages, drafts and scheduling, automatic reminders, delivery logs, CSV export and opt-outs.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Author:            AmonTech
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AMET_VERSION', '1.0.0' );
+define( 'AMET_VERSION', '1.1.0' );
 define( 'AMET_DB_VERSION', 2 );
 define( 'AMET_FILE', __FILE__ );
 define( 'AMET_DIR', plugin_dir_path( __FILE__ ) );
