@@ -206,6 +206,68 @@ class Rules {
 	}
 
 	/**
+	 * How the amet_event_reminder_rules filter changes an event's reminders.
+	 *
+	 * @return array{added:string[],removed:string[],changed:string[]}|null Reminder labels, or null when nothing changes.
+	 */
+	public static function code_changes( $event_id ) {
+		if ( ! has_filter( 'amet_event_reminder_rules' ) ) {
+			return null;
+		}
+		$before = self::for_event_unfiltered( $event_id );
+		$after  = self::for_event( $event_id );
+		$label  = function ( $rule, $key ) {
+			return is_array( $rule ) && isset( $rule['value'], $rule['unit'], $rule['anchor'], $rule['direction'] ) ? self::label( $rule ) : (string) $key;
+		};
+		$out = array(
+			'added'   => array(),
+			'removed' => array(),
+			'changed' => array(),
+		);
+		foreach ( $after as $key => $rule ) {
+			if ( ! isset( $before[ $key ] ) ) {
+				$out['added'][] = $label( $rule, $key );
+			} elseif ( maybe_serialize( $before[ $key ] ) !== maybe_serialize( $rule ) ) {
+				$out['changed'][] = $label( $rule, $key );
+			}
+		}
+		foreach ( $before as $key => $rule ) {
+			if ( ! isset( $after[ $key ] ) ) {
+				$out['removed'][] = $label( $rule, $key );
+			}
+		}
+		return array_filter( $out ) ? $out : null;
+	}
+
+	/**
+	 * Notice for an event whose reminders are changed by custom code.
+	 */
+	public static function render_code_notice( $event_id ) {
+		$changes = self::code_changes( $event_id );
+		if ( ! $changes ) {
+			return;
+		}
+		$parts = array(
+			/* translators: %s: comma-separated reminder names. */
+			'added'   => __( 'added: %s', 'attendee-mailer-for-event-tickets' ),
+			/* translators: %s: comma-separated reminder names. */
+			'removed' => __( 'removed: %s', 'attendee-mailer-for-event-tickets' ),
+			/* translators: %s: comma-separated reminder names. */
+			'changed' => __( 'changed: %s', 'attendee-mailer-for-event-tickets' ),
+		);
+		$details = array();
+		foreach ( $parts as $key => $format ) {
+			if ( $changes[ $key ] ) {
+				$details[] = sprintf( $format, implode( ', ', $changes[ $key ] ) );
+			}
+		}
+		echo '<div class="notice notice-warning inline"><p><strong>' . esc_html__( 'Rules for this event are modified by custom code.', 'attendee-mailer-for-event-tickets' ) . '</strong> ';
+		/* translators: 1: filter name, 2: list of changes. */
+		echo esc_html( sprintf( __( 'A theme or plugin uses the %1$s filter (%2$s). Reminders follow the modified rules, so the lists here may not match what is sent.', 'attendee-mailer-for-event-tickets' ), 'amet_event_reminder_rules', implode( '; ', $details ) ) );
+		echo '</p></div>';
+	}
+
+	/**
 	 * As for_event(), before the amet_event_reminder_rules filter.
 	 */
 	public static function for_event_unfiltered( $event_id ) {

@@ -39,12 +39,14 @@ class Metabox {
 				</p>
 			<?php endif; ?>
 
+			<?php Rules::render_code_notice( $post->ID ); ?>
+
 			<h4><?php esc_html_e( 'Reminders for this event', 'attendee-mailer-for-event-tickets' ); ?></h4>
 			<?php self::rule_list( $own, __( 'None yet.', 'attendee-mailer-for-event-tickets' ) ); ?>
 			<p><a class="button" href="<?php echo esc_url( amet_admin_url( array( 'tab' => 'reminder', 'event_id' => $post->ID ) ) ); ?>"><?php esc_html_e( '+ Add reminder for this event', 'attendee-mailer-for-event-tickets' ); ?></a></p>
 
 			<h4><?php esc_html_e( 'All-events reminders', 'attendee-mailer-for-event-tickets' ); ?></h4>
-			<?php self::rule_list( $global, __( 'None.', 'attendee-mailer-for-event-tickets' ) ); ?>
+			<?php self::rule_list( $global, __( 'None.', 'attendee-mailer-for-event-tickets' ), $post->ID ); ?>
 			<?php if ( $global ) : ?>
 				<p><label><input type="checkbox" name="amet_skip_global" value="1" <?php checked( $skip ); ?>> <?php esc_html_e( 'Don’t send all-events reminders for this event', 'attendee-mailer-for-event-tickets' ); ?></label></p>
 			<?php else : ?>
@@ -85,7 +87,10 @@ class Metabox {
 		<?php
 	}
 
-	private static function rule_list( $rules, $empty ) {
+	/**
+	 * @param int $event_id For all-events reminders: mark those outside their scope for this event.
+	 */
+	private static function rule_list( $rules, $empty, $event_id = 0 ) {
 		if ( ! $rules ) {
 			echo '<p class="description">' . esc_html( $empty ) . '</p>';
 			return;
@@ -97,12 +102,19 @@ class Metabox {
 				$label = '<a href="' . esc_url( amet_admin_url( array( 'tab' => 'reminder', 'id' => $r['post_id'] ) ) ) . '">' . $label . '</a>';
 			}
 			$timing = '' !== $r['label'] ? ' — ' . Rules::describe( $r ) : '';
+			$note   = $r['enabled'] ? '' : ' <em>' . esc_html__( '(off)', 'attendee-mailer-for-event-tickets' ) . '</em>';
+			if ( $event_id && Rules::has_scope( $r ) ) {
+				$note .= Rules::in_scope( $r, $event_id )
+					? ' <em>(' . esc_html( Rules::describe_scope( $r ) ) . ')</em>'
+					/* translators: %s: where the reminder applies, e.g. "All events in: Behind the Mic". */
+					: ' <em>' . esc_html( sprintf( __( '(not for this event: %s)', 'attendee-mailer-for-event-tickets' ), Rules::describe_scope( $r ) ) ) . '</em>';
+			}
 			printf(
 				'<li>%s%s · %s%s</li>',
 				$label, // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
 				esc_html( $timing ),
 				esc_html( Rules::describe_recipients( $r ) ),
-				$r['enabled'] ? '' : ' <em>' . esc_html__( '(off)', 'attendee-mailer-for-event-tickets' ) . '</em>'
+				$note // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
 			);
 		}
 		echo '</ul>';

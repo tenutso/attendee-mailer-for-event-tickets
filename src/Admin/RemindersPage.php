@@ -64,6 +64,7 @@ class RemindersPage {
 		if ( ! Rules::active() ) {
 			Planner::render_inactive_notice();
 		}
+		self::render_code_notice( ctype_digit( $filter ) && $filter ? (int) $filter : 0 );
 		?>
 		<p>
 			<a class="button button-primary" href="<?php echo esc_url( amet_admin_url( array( 'tab' => 'reminder' ) ) ); ?>"><?php esc_html_e( '+ Add reminder', 'attendee-mailer-for-event-tickets' ); ?></a>
@@ -181,6 +182,41 @@ class RemindersPage {
 		$resolved      = $rule['event_id'] > 0 ? Resolver::resolve( $rule['event_id'], $rule['filters'] ) : null;
 		$plans         = $id ? self::plans( $rule ) : array();
 		include AMET_DIR . 'templates/admin/reminder.php';
+	}
+
+	/**
+	 * Warn when custom code changes which reminders apply: for one event, or for any upcoming event.
+	 */
+	private static function render_code_notice( $event_id ) {
+		if ( ! has_filter( 'amet_event_reminder_rules' ) ) {
+			return;
+		}
+		if ( $event_id ) {
+			Rules::render_code_notice( $event_id );
+			return;
+		}
+		$changed = array();
+		foreach ( array_keys( self::events()['Upcoming'] ?? array() ) as $eid ) {
+			if ( Rules::code_changes( $eid ) ) {
+				$changed[ $eid ] = get_the_title( $eid );
+			}
+		}
+		if ( ! $changed ) {
+			return;
+		}
+		$links = array();
+		foreach ( array_slice( $changed, 0, 10, true ) as $eid => $title ) {
+			$links[] = '<a href="' . esc_url( amet_admin_url( array( 'tab' => 'reminders', 'for' => $eid ) ) ) . '">' . esc_html( $title ) . '</a>';
+		}
+		echo '<div class="notice notice-warning inline"><p><strong>' . esc_html__( 'Rules for some events are modified by custom code.', 'attendee-mailer-for-event-tickets' ) . '</strong> ';
+		/* translators: %s: filter name. */
+		echo esc_html( sprintf( __( 'A theme or plugin uses the %s filter, so “All events (site-wide)” may not mean every event. Affected upcoming events:', 'attendee-mailer-for-event-tickets' ), 'amet_event_reminder_rules' ) );
+		echo ' ' . wp_kses( implode( ', ', $links ), array( 'a' => array( 'href' => array() ) ) );
+		if ( count( $changed ) > 10 ) {
+			/* translators: %d: number of further events. */
+			echo ' ' . esc_html( sprintf( __( 'and %d more.', 'attendee-mailer-for-event-tickets' ), count( $changed ) - 10 ) );
+		}
+		echo '</p></div>';
 	}
 
 	/**

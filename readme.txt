@@ -29,6 +29,7 @@ Event Tickets can sell tickets and take RSVPs, but it can't email the people who
 * Reminders follow date changes, skip times that have already passed, and are not sent once the event has started (or ended, for reminders during the event).
 * Events can opt out of the all-events reminders.
 * Limit an all-events reminder to events in some categories, with some tags or with some organizers.
+* If custom code changes which reminders apply to an event (the `amet_event_reminder_rules` filter), the event's reminder box and the Reminders page say so.
 
 **Delivery**
 
@@ -76,6 +77,10 @@ Yes. When you edit a reminder for **All events (site-wide)**, tick categories, t
 
 When an event's categories, tags or organizers change, its reminders are planned again. Planned sends for events that no longer match are cancelled with the reason "Event no longer matches the reminder's categories, tags or organizers".
 
+= The Reminders page says rules are "modified by custom code". =
+
+A theme or plugin on your site uses the `amet_event_reminder_rules` filter to add, remove or change reminders for some events. Reminders follow the changed rules, so an "All events (site-wide)" reminder may not go to every event. The notice lists the affected upcoming events, and each event's "Attendee reminders" box shows what was added, removed or changed. To change this, edit the code that uses the filter.
+
 = Does unsubscribing stop ticket confirmations? =
 
 No. It only stops messages sent by this plugin. Ticket and order emails from Event Tickets are not affected.
@@ -108,6 +113,7 @@ Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in 
 
 = 1.1.0 =
 * New: limit an all-events reminder to some event categories, tags or organizers.
+* New: a notice in the event's reminder box and on the Reminders page when custom code (the `amet_event_reminder_rules` filter) changes which reminders apply.
 
 = 1.0.0 =
 * First public release.
