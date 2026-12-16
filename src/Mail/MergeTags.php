@@ -50,12 +50,57 @@ class MergeTags {
 	}
 
 	private static function builtin_groups() {
-		return array(
+		$groups = array(
 			__( 'Attendee', 'attendee-mailer-for-event-tickets' )         => array( 'attendee_name', 'attendee_first_name', 'attendee_email' ),
 			__( 'Ticket and order', 'attendee-mailer-for-event-tickets' ) => array( 'ticket_name', 'ticket_count', 'order_id' ),
 			__( 'Event', 'attendee-mailer-for-event-tickets' )            => array( 'event_title', 'event_date', 'event_time', 'event_venue' ),
 			__( 'Links', 'attendee-mailer-for-event-tickets' )            => array( 'event_link', 'my_tickets_link', 'unsubscribe_link', 'survey_link' ),
 			__( 'Site', 'attendee-mailer-for-event-tickets' )             => array( 'site_name' ),
+		);
+		if ( self::has_virtual_events() ) {
+			$groups[ __( 'Online event', 'attendee-mailer-for-event-tickets' ) ] = array( 'virtual_url', 'virtual_button_text' );
+		}
+		return $groups;
+	}
+
+	/**
+	 * Whether virtual events are available (The Events Calendar Pro, or the older Virtual Events add-on).
+	 */
+	public static function has_virtual_events() {
+		return defined( 'EVENTS_CALENDAR_PRO_FILE' ) || class_exists( 'Tribe__Events__Pro__Main' ) || class_exists( 'Tribe\\Events\\Virtual\\Plugin' );
+	}
+
+	/**
+	 * Online meeting link and button text of a virtual event; empty when the event is not virtual.
+	 *
+	 * @return array{virtual_url:string,virtual_button_text:string}
+	 */
+	public static function virtual_context( $event_id ) {
+		$url  = '';
+		$text = '';
+		$is   = false;
+		if ( function_exists( 'tribe_get_event' ) ) {
+			$event = tribe_get_event( $event_id );
+			if ( $event && ! empty( $event->virtual ) ) {
+				$is = true;
+				// The video link, or the join link of a connected meeting service.
+				foreach ( array( 'virtual_url', 'zoom_join_url', 'webex_join_url', 'microsoft_join_url', 'google_join_url' ) as $prop ) {
+					if ( ! empty( $event->$prop ) && is_string( $event->$prop ) ) {
+						$url = $event->$prop;
+						break;
+					}
+				}
+				$text = isset( $event->virtual_linked_button_text ) && is_string( $event->virtual_linked_button_text ) ? $event->virtual_linked_button_text : '';
+			}
+		}
+		// Without the decorated event (e.g. data imported from Pro), read the stored fields.
+		if ( ! $is && in_array( strtolower( (string) get_post_meta( $event_id, '_tribe_events_is_virtual', true ) ), array( '1', 'yes', 'true', 'on' ), true ) ) {
+			$url  = (string) get_post_meta( $event_id, '_tribe_events_virtual_url', true );
+			$text = (string) get_post_meta( $event_id, '_tribe_events_virtual_linked_button_text', true );
+		}
+		return array(
+			'virtual_url'         => $url,
+			'virtual_button_text' => '' !== $url ? $text : '',
 		);
 	}
 
@@ -108,7 +153,7 @@ class MergeTags {
 			'my_tickets_link' => $my_tickets,
 			'survey_link'     => (string) $survey,
 			'site_name'       => html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ),
-		);
+		) + self::virtual_context( $event_id );
 		return self::$event_cache[ $event_id ];
 	}
 
@@ -156,11 +201,11 @@ class MergeTags {
 	}
 
 	/**
-	 * Whether a tag holds a URL: tags ending in _link, and {meta:…} tags ending in _url or _link.
+	 * Whether a tag holds a URL: tags ending in _link, {virtual_url}, and {meta:…} tags ending in _url or _link.
 	 */
 	public static function is_url_tag( $tag ) {
 		$tag = (string) $tag;
-		if ( str_ends_with( $tag, '_link' ) ) {
+		if ( str_ends_with( $tag, '_link' ) || 'virtual_url' === $tag ) {
 			return true;
 		}
 		return 0 === strpos( $tag, 'meta:' ) && str_ends_with( $tag, '_url' );
