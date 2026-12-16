@@ -53,7 +53,7 @@ class MergeTags {
 		$groups = array(
 			__( 'Attendee', 'attendee-mailer-for-event-tickets' )         => array( 'attendee_name', 'attendee_first_name', 'attendee_email' ),
 			__( 'Ticket and order', 'attendee-mailer-for-event-tickets' ) => array( 'ticket_name', 'ticket_count', 'order_id' ),
-			__( 'Event', 'attendee-mailer-for-event-tickets' )            => array( 'event_title', 'event_date', 'event_time', 'event_venue' ),
+			__( 'Event', 'attendee-mailer-for-event-tickets' )            => array( 'event_title', 'event_date', 'event_time', 'event_end_date', 'event_end_time', 'event_timezone', 'event_venue' ),
 			__( 'Links', 'attendee-mailer-for-event-tickets' )            => array( 'event_link', 'my_tickets_link', 'unsubscribe_link', 'survey_link' ),
 			__( 'Site', 'attendee-mailer-for-event-tickets' )             => array( 'site_name' ),
 		);
@@ -148,6 +148,9 @@ class MergeTags {
 			'event_title'     => html_entity_decode( get_the_title( $event_id ), ENT_QUOTES, 'UTF-8' ),
 			'event_date'      => $is_event ? tribe_get_start_date( $event_id, false, get_option( 'date_format' ) ) : '',
 			'event_time'      => $is_event && ! tribe_event_is_all_day( $event_id ) ? tribe_get_start_date( $event_id, false, get_option( 'time_format' ) ) : '',
+			'event_end_date'  => $is_event ? tribe_get_end_date( $event_id, false, get_option( 'date_format' ) ) : '',
+			'event_end_time'  => $is_event && ! tribe_event_is_all_day( $event_id ) ? tribe_get_end_date( $event_id, false, get_option( 'time_format' ) ) : '',
+			'event_timezone'  => $is_event && ! tribe_event_is_all_day( $event_id ) ? self::timezone_abbr( $event_id ) : '',
 			'event_venue'     => $venue,
 			'event_link'      => (string) get_permalink( $event_id ),
 			'my_tickets_link' => $my_tickets,
@@ -155,6 +158,21 @@ class MergeTags {
 			'site_name'       => html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ),
 		) + self::virtual_context( $event_id );
 		return self::$event_cache[ $event_id ];
+	}
+
+	/**
+	 * Abbreviation (e.g. "EST") of the timezone the event's times are shown in: the event's own,
+	 * or the site's when The Events Calendar is set to show every event in the site timezone.
+	 */
+	private static function timezone_abbr( $event_id ) {
+		if ( ! class_exists( 'Tribe__Events__Timezones' ) ) {
+			return '';
+		}
+		if ( \Tribe__Events__Timezones::is_mode( 'site' ) ) {
+			$start = get_post_meta( $event_id, '_EventStartDateUTC', true );
+			return $start ? wp_date( 'T', strtotime( $start . ' UTC' ) ) : '';
+		}
+		return (string) \Tribe__Events__Timezones::get_event_timezone_abbr( $event_id );
 	}
 
 	public static function flush_event( $event_id ) {

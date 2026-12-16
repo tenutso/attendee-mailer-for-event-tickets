@@ -20,6 +20,7 @@ Event Tickets can sell tickets and take RSVPs, but it can't email the people who
 * Choose who gets it: by ticket type, RSVP answer (going / not going), check-in status and order status. A live count shows how many emails will go out.
 * Personalise it with merge tags such as `{attendee_first_name}`, `{event_title}`, `{event_date}`, `{event_venue}` and `{my_tickets_link}`. Wrap optional text in `{if:event_venue}…{/if}` to show it only when there is a value.
 * Insert any of the event's custom fields with `{meta:KEY}`, for example a Zoom link stored in `zoom_url`.
+* Show the end and the timezone with `{event_end_date}`, `{event_end_time}` and `{event_timezone}` (e.g. "EST").
 * Online events (The Events Calendar Pro): `{virtual_url}` and `{virtual_button_text}` insert the meeting link and its button text.
 * Send now, schedule for later, or save as a draft. Drafts and scheduled messages can be edited, and any message can be copied as a new one.
 * Select attendees on the Event Tickets Attendees screen and use the **Email selected attendees** bulk action to message exactly those people.
@@ -91,6 +92,10 @@ Field names starting with an underscore (`_`) are private to plugins and stay em
 
 Tags added by code through the `amet_merge_tags` filter appear in the tag picker under "Custom".
 
+= Which timezone do the event dates and times use? =
+
+The same one The Events Calendar shows on your site: the event's own timezone, or the site timezone if you set **Events → Settings → Display → Timezone settings** to show all events in the site timezone. `{event_timezone}` is that timezone's abbreviation at the event's start, for example "EST" or "EDT", so you can write `{event_time}–{event_end_time} {event_timezone}`. For all-day events `{event_time}`, `{event_end_time}` and `{event_timezone}` are empty.
+
 = How do I send the meeting link for an online event? =
 
 With The Events Calendar Pro's virtual events, use `{virtual_url}` for the event's video or meeting link (a connected Zoom, Webex, Microsoft Teams or Google Meet meeting's join link is used when there is no video link), and `{virtual_button_text}` for its button text. Both are empty when the event is not marked as virtual, so you can wrap them: `{if:virtual_url}<a href="{virtual_url}">Join online</a>{/if}`. The tags appear in the tag picker under "Online event" when Pro is active.
@@ -130,6 +135,7 @@ Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in 
 = 1.1.0 =
 * New: limit an all-events reminder to some event categories, tags or organizers.
 * New: `{meta:KEY}` merge tag for an event's custom fields, with the `amet_allowed_meta_key` filter for private (underscore) fields.
+* New: `{event_end_date}`, `{event_end_time}` and `{event_timezone}` merge tags.
 * New: `{virtual_url}` and `{virtual_button_text}` merge tags for The Events Calendar Pro's virtual events.
 * New: tags added through the `amet_merge_tags` filter appear in the tag picker under "Custom".
 * New: a notice in the event's reminder box and on the Reminders page when custom code (the `amet_event_reminder_rules` filter) changes which reminders apply.
