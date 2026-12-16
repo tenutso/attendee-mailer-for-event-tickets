@@ -97,7 +97,7 @@ class CLI {
 			'body'    => '<p>Hi {attendee_first_name}, this is a test for {event_title} on {event_date}.</p>',
 		);
 		$body  = isset( $assoc['body-file'] ) ? file_get_contents( $assoc['body-file'] ) : $rule['body']; // phpcs:ignore WordPress.WP.AlternativeFunctions
-		$email = Mailer::build( $assoc['subject'] ?? $rule['subject'], $body, MergeTags::values( $event, MergeTags::recipient_context( $first ), 0 ), $event );
+		$email = Mailer::build( $assoc['subject'] ?? $rule['subject'], $body, array_merge( MergeTags::values( $event, MergeTags::recipient_context( $first ), 0 ), array( 'unsubscribe_link' => \AttendeeMailer\Optout\Tokens::url( $assoc['to'], $event, 0 ) ) ), $event );
 		$email['subject'] = '[Test] ' . $email['subject'];
 		$result           = Mailer::send( $assoc['to'], $email, array( 'event_id' => $event ) );
 		true === $result ? WP_CLI::success( ( Mailer::captures( $assoc['to'] ) ? 'Captured: ' : 'Sent: ' ) . $email['subject'] ) : WP_CLI::error( $result->get_error_message() );

@@ -68,6 +68,9 @@ class Ajax {
 		$subject = sanitize_text_field( wp_unslash( $_POST['subject'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		$body    = amet_kses_body( wp_unslash( $_POST['amet_body'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- amet_kses_body() is wp_kses() with the post rules.
 		$values  = MergeTags::values( $event_id, MergeTags::recipient_context( $first ), 0 );
+		// Previews and tests show a real attendee's details, but their unsubscribe link must be
+		// for the person testing: clicking it in a test email must not unsubscribe the attendee.
+		$values['unsubscribe_link'] = \AttendeeMailer\Optout\Tokens::url( wp_get_current_user()->user_email, $event_id, 0 );
 		return Mailer::build( $subject, $body, $values, $event_id );
 	}
 

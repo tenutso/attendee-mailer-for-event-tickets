@@ -155,6 +155,7 @@ Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in 
 = 1.1.0 =
 * New: limit an all-events reminder to some event categories, tags or organizers.
 * New: `{meta:KEY}` merge tag for an event's custom fields, with the `amet_allowed_meta_key` filter for private (underscore) fields.
+* Fix: the unsubscribe link in a preview or test email was the first attendee's, so clicking it in a test unsubscribed that attendee. It is now for the person testing.
 * Docs: how reminders behave with recurring events and Series Passes (first occurrence only, not tested with Pro), and how to turn on automatic updates.
 * New: per-reminder option to also send it to people who register after it went out, until the event starts.
 * New: `{add_to_calendar_link}` (.ics) and `{google_calendar_link}` merge tags.
