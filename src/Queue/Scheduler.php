@@ -11,7 +11,7 @@ class Scheduler {
 
 	const GROUP = 'amet';
 
-	const HOOKS = array( 'amet_start_message', 'amet_run_queue', 'amet_reminder_due' );
+	const HOOKS = array( 'amet_start_message', 'amet_run_queue', 'amet_reminder_due', 'amet_catch_up' );
 
 	private static function has_as() {
 		return function_exists( 'as_schedule_single_action' );

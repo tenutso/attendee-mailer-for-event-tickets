@@ -163,6 +163,10 @@ $statuses = $resolved
 		<?php else : ?>
 			<p class="description"><?php esc_html_e( 'Recipients are worked out for each event when the reminder is sent.', 'attendee-mailer-for-event-tickets' ); ?></p>
 		<?php endif; ?>
+		<p>
+			<label><input type="checkbox" name="late" value="1" <?php checked( ! empty( $rule['late'] ) ); ?>> <?php esc_html_e( 'Also send to people who register after this reminder went out (until the event starts)', 'attendee-mailer-for-event-tickets' ); ?></label>
+		</p>
+		<p class="description"><?php esc_html_e( 'Without this, people who register after the reminder was sent don’t get it. With it, they get it within a few minutes of registering, or of their order being completed. Nobody gets it twice.', 'attendee-mailer-for-event-tickets' ); ?></p>
 	</section>
 
 	<section class="amet-card">

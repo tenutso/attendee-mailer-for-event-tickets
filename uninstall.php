@@ -14,7 +14,7 @@ global $wpdb;
 if ( function_exists( 'as_unschedule_all_actions' ) ) {
 	as_unschedule_all_actions( '', array(), 'amet' );
 }
-foreach ( array( 'amet_start_message', 'amet_run_queue', 'amet_reminder_due', 'amet_daily' ) as $amet_hook ) {
+foreach ( array( 'amet_start_message', 'amet_run_queue', 'amet_reminder_due', 'amet_catch_up', 'amet_daily', 'amet_hourly' ) as $amet_hook ) {
 	wp_unschedule_hook( $amet_hook );
 }
 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s", 'amet_lock' ) );

@@ -5,7 +5,8 @@
  * post_title = name, post_content = body, post_status publish = on / draft = off.
  * Meta: _amet_event_id (0 = all events), _amet_filters (recipient filters), _amet_value,
  * _amet_unit, _amet_direction (before|after), _amet_anchor (start|end), _amet_subject,
- * _amet_scope (all-events reminders only: categories, tags and organizers it is limited to).
+ * _amet_scope (all-events reminders only: categories, tags and organizers it is limited to),
+ * _amet_late (1: also send to people who register after it went out, until the event starts).
  *
  * As a rule array, a reminder's id is 'p' . post ID; that id keys the amet_reminders plan rows.
  */
@@ -98,6 +99,7 @@ class Rules {
 			'subject'   => (string) $m( '_amet_subject', '' ),
 			'body'      => $post->post_content,
 			'scope'     => self::sanitize_scope( $m( '_amet_scope', array() ) ),
+			'late'      => (bool) $m( '_amet_late', 0 ),
 		);
 	}
 
@@ -285,7 +287,7 @@ class Rules {
 	/**
 	 * Create or update a reminder.
 	 *
-	 * @param array $data label, enabled, event_id, filters, value, unit, direction, anchor, subject, body, scope.
+	 * @param array $data label, enabled, event_id, filters, value, unit, direction, anchor, subject, body, scope, late.
 	 * @return int|\WP_Error Post ID.
 	 */
 	public static function save( $data, $post_id = 0 ) {
@@ -330,6 +332,7 @@ class Rules {
 		update_post_meta( $id, '_amet_direction', 'after' === ( $data['direction'] ?? '' ) ? 'after' : 'before' );
 		update_post_meta( $id, '_amet_anchor', 'end' === ( $data['anchor'] ?? '' ) ? 'end' : 'start' );
 		update_post_meta( $id, '_amet_subject', $subject );
+		update_post_meta( $id, '_amet_late', empty( $data['late'] ) ? 0 : 1 );
 		update_post_meta( $id, '_amet_scope', $event_id ? self::sanitize_scope( array() ) : self::sanitize_scope( $data['scope'] ?? array() ) );
 		return (int) $id;
 	}

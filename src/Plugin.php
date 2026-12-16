@@ -23,6 +23,7 @@ class Plugin {
 		Optout\Endpoint::register();
 		Reminders\Rules::register();
 		Reminders\Planner::register();
+		Reminders\LateRegistrants::register();
 		Privacy::register();
 
 		if ( is_admin() ) {

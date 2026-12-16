@@ -31,6 +31,7 @@ Event Tickets can sell tickets and take RSVPs, but it can't email the people who
 * Create as many reminders as you like, each for one event or for all events: for example 1 day before the start, 2 hours before, or a thank-you and survey 1 hour after the end.
 * Each reminder has its own recipients, subject and message, and can be turned on or off.
 * Reminders follow date changes, skip times that have already passed, and are not sent once the event has started (or ended, for reminders during the event).
+* Optionally also send a reminder to people who register after it went out, until the event starts.
 * Events can opt out of the all-events reminders.
 * Limit an all-events reminder to events in some categories, with some tags or with some organizers.
 * If custom code changes which reminders apply to an event (the `amet_event_reminder_rules` filter), the event's reminder box and the Reminders page say so.
@@ -73,7 +74,11 @@ Background sending depends on WP-Cron or Action Scheduler, which only run when t
 
 = Who receives a message? =
 
-Recipients are worked out when sending starts, so a scheduled message or reminder also reaches people who registered after it was created. Each address gets one email even if it holds several tickets. People who unsubscribed are skipped and shown as "Opted out" in the delivery log.
+Recipients are worked out when sending starts, so a scheduled message or reminder also reaches people who registered after it was created. Each address gets one email even if it holds several tickets.
+
+= What about people who register after a reminder was sent? =
+
+By default they don't get it: a reminder goes to the people registered when it is sent. To change that, tick **Also send to people who register after this reminder went out (until the event starts)** on the reminder. New registrants who match the reminder's recipients then get it within a few minutes of registering, or of their order being completed for paid tickets. They are added to the same reminder, so its delivery log shows them, and nobody gets it twice. This stops when the event starts, and reminders sent after the start are never sent late. Unpaid orders are not included until they are completed. People who unsubscribed are skipped and shown as "Opted out" in the delivery log.
 
 = Can an all-events reminder go to only some events? =
 
@@ -140,6 +145,7 @@ Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in 
 = 1.1.0 =
 * New: limit an all-events reminder to some event categories, tags or organizers.
 * New: `{meta:KEY}` merge tag for an event's custom fields, with the `amet_allowed_meta_key` filter for private (underscore) fields.
+* New: per-reminder option to also send it to people who register after it went out, until the event starts.
 * New: `{add_to_calendar_link}` (.ics) and `{google_calendar_link}` merge tags.
 * New: `{event_end_date}`, `{event_end_time}` and `{event_timezone}` merge tags.
 * New: `{virtual_url}` and `{virtual_button_text}` merge tags for The Events Calendar Pro's virtual events.

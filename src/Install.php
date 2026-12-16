@@ -117,5 +117,6 @@ class Install {
 	public static function deactivate() {
 		Queue\Scheduler::unschedule_all();
 		wp_clear_scheduled_hook( 'amet_daily' );
+		wp_clear_scheduled_hook( 'amet_hourly' );
 	}
 }
