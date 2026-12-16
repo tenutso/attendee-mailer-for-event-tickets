@@ -150,6 +150,89 @@ Yes, through WordPress itself: on the **Plugins** screen, click **Enable auto-up
 
 Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in a future version.
 
+== Developers ==
+
+All hooks start with `amet_`. Put examples in a small plugin or your theme's functions.php.
+
+= Filters =
+
+**amet_merge_tags** `( array $values, array $recipient, int $event_id, int $message_id )` — add or change merge tag values. New tags appear in the tag picker under "Custom".
+
+    add_filter( 'amet_merge_tags', function ( $values, $recipient, $event_id ) {
+        $values['host_name'] = get_post_meta( $event_id, 'host', true );
+        return $values;
+    }, 10, 3 );
+
+**amet_allowed_meta_key** `( bool $allowed, string $key, int $event_id )` — allow a private (underscore) custom field in `{meta:KEY}`, or block a public one.
+
+    add_filter( 'amet_allowed_meta_key', fn( $ok, $key ) => '_zoom_url' === $key ? true : $ok, 10, 2 );
+
+**amet_event_reminder_rules** `( array $rules, int $event_id )` — add, remove or change the reminders that apply to an event. Keys are reminder IDs (`p` + post ID). The event's reminder box and the Reminders page show a notice when this changes anything.
+
+    add_filter( 'amet_event_reminder_rules', function ( $rules, $event_id ) {
+        return has_term( 'private', 'tribe_events_cat', $event_id ) ? array() : $rules;
+    }, 10, 2 );
+
+**amet_reminder_skip** `( bool $skip, int $event_id, string $rule_key, array $rule )` — return true to skip a reminder that is due (recorded as "Skipped by a site filter").
+
+**amet_valid_order_statuses** `( string[] $statuses )` — order statuses that count as confirmed by default. Default `array( 'completed' )`.
+
+    add_filter( 'amet_valid_order_statuses', fn( $s ) => array_merge( $s, array( 'pending' ) ) );
+
+**amet_matching_attendees** `( array $rows, int $event_id, array $filters )` — change the attendees a message or reminder goes to, before duplicates are merged.
+
+**amet_is_opted_out** `( bool $opted_out, string $email, int $event_id, array $context )` — override the opt-out check. `$context` has `type` (`message` or `reminder`) and `service` (bool).
+
+**amet_capability** `( string $cap )` — capability needed to message attendees. Default `edit_others_posts`.
+
+    add_filter( 'amet_capability', fn() => 'manage_options' );
+
+**amet_user_can_message** `( bool $can, int $event_id, int $user_id )` — final say on whether a user may message an event's attendees.
+
+**amet_email_html** `( string $html, string $content, array $values )` — change or replace the email's HTML layout.
+
+**amet_email_headers** `( string[] $headers, string $to, array $context )` — change the email headers, for example to add a Bcc.
+
+    add_filter( 'amet_email_headers', function ( $headers ) {
+        $headers[] = 'Bcc: archive@example.com';
+        return $headers;
+    } );
+
+**amet_now** `( int $timestamp )` — the current time used for scheduling. For tests only.
+
+= Actions =
+
+**amet_message_created** `( int $message_id, array $args )` — a message or reminder was created and is about to send or was scheduled.
+
+**amet_message_finished** `( int $message_id )` — a message finished sending. It can fire again for a reminder that later sends to late registrants.
+
+    add_action( 'amet_message_finished', function ( $id ) {
+        error_log( "Attendee Mailer message $id finished" );
+    } );
+
+**amet_late_recipients_added** `( int $message_id, int $added )` — late registrants were added to a reminder that had already been sent.
+
+**amet_reminder_rescheduled** `( int $event_id, string $rule_key, string $old_start_utc, string $new_start_utc )` — an event's date changed, so a planned reminder was cancelled and planned again for the new date.
+
+= Constants (wp-config.php) =
+
+    define( 'AMET_MAIL_CAPTURE', true );                    // write emails to files instead of sending; pauses reminders
+    define( 'AMET_CAPTURE_ALLOW', 'me@example.com, you@example.com' ); // still deliver to these addresses
+    define( 'AMET_CAPTURE_DIR', '/home/site/amet-capture' ); // folder for captured emails, ideally outside the web root
+    define( 'AMET_CAPTURE_REMINDERS', true );               // plan and "send" reminders in capture mode too
+
+= WP-CLI =
+
+    wp attendee-mailer attendees 123 --rsvp=going --format=table   # attendees and recipient summary
+    wp attendee-mailer send_test 123 --to=me@example.com           # test email with the first attendee's data
+    wp attendee-mailer run --long                                  # run the sending queue now (for a server cron)
+    wp attendee-mailer status 45                                   # a message's delivery counts
+    wp attendee-mailer reminders plan 123                          # plan reminders (all upcoming events without an ID)
+    wp attendee-mailer reminders list                              # planned reminders
+    wp attendee-mailer token encode me@example.com --event=123     # make or check an unsubscribe token
+    wp attendee-mailer optout add me@example.com --event=123 --reminders
+    wp attendee-mailer optout list
+
 == Screenshots ==
 
 1. Writing a message with recipient filters, merge tags and a live preview.
@@ -163,6 +246,7 @@ Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in 
 = 1.1.0 =
 * New: limit an all-events reminder to some event categories, tags or organizers.
 * New: `{meta:KEY}` merge tag for an event's custom fields, with the `amet_allowed_meta_key` filter for private (underscore) fields.
+* Docs: a Developers section listing every filter, action, constant and WP-CLI command, with examples.
 * New: choose the event used to preview and test an all-events reminder (defaults to an upcoming event in the reminder's categories, tags or organizers).
 * Fix: the unsubscribe link in a preview or test email was the first attendee's, so clicking it in a test unsubscribed that attendee. It is now for the person testing.
 * Docs: how reminders behave with recurring events and Series Passes (first occurrence only, not tested with Pro), and how to turn on automatic updates.
