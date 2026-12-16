@@ -13,10 +13,43 @@ class MergeTags {
 
 	private static $event_cache = array();
 
+	/** Pattern of a tag name inside braces: a plain tag, or meta:KEY for an event custom field. */
+	const TAG = '[a-z0-9_]+|meta:[A-Za-z0-9_\-]+';
+
 	/**
 	 * Tag groups shown above the editor.
+	 *
+	 * @param int $event_id Event used to find extra tags added through the amet_merge_tags filter (0 for none).
 	 */
-	public static function groups() {
+	public static function groups( $event_id = 0 ) {
+		$groups = self::builtin_groups();
+		$custom = $event_id ? self::custom_tags( $event_id, $groups ) : array();
+		if ( $custom ) {
+			$groups[ __( 'Custom', 'attendee-mailer-for-event-tickets' ) ] = $custom;
+		}
+		return $groups;
+	}
+
+	/**
+	 * Tags added by the amet_merge_tags filter, worked out with a sample recipient.
+	 *
+	 * @return string[]
+	 */
+	private static function custom_tags( $event_id, $groups ) {
+		$known  = array_merge( array( 'unsubscribe_link' ), ...array_values( $groups ) );
+		$values = self::values( $event_id, self::recipient_context( self::sample_recipient() ), 0 );
+		$out    = array();
+		foreach ( array_keys( $values ) as $tag ) {
+			$tag = (string) $tag;
+			// {meta:KEY} tags are explained under the picker rather than listed.
+			if ( ! in_array( $tag, $known, true ) && preg_match( '/^[a-z0-9_]+$/', $tag ) ) {
+				$out[] = $tag;
+			}
+		}
+		return $out;
+	}
+
+	private static function builtin_groups() {
 		return array(
 			__( 'Attendee', 'attendee-mailer-for-event-tickets' )         => array( 'attendee_name', 'attendee_first_name', 'attendee_email' ),
 			__( 'Ticket and order', 'attendee-mailer-for-event-tickets' ) => array( 'ticket_name', 'ticket_count', 'order_id' ),
@@ -95,10 +128,49 @@ class MergeTags {
 	}
 
 	/**
+	 * Add values for the {meta:KEY} tags a template uses, read from the event's custom fields.
+	 *
+	 * Keys starting with "_" are private to plugins and stay empty unless the
+	 * amet_allowed_meta_key filter allows them. Arrays and objects stay empty.
+	 *
+	 * @param array  $values   Tag values.
+	 * @param string $template Subject and body.
+	 * @param int    $event_id Event to read; 0 leaves the tags empty.
+	 * @return array
+	 */
+	public static function add_meta( $values, $template, $event_id ) {
+		if ( false === stripos( (string) $template, 'meta:' ) ) {
+			return $values;
+		}
+		preg_match_all( '/(?:\{|%7B)(?:if:)?meta:([A-Za-z0-9_\-]+)(?:\}|%7D)/i', (string) $template, $m );
+		foreach ( array_unique( $m[1] ) as $key ) {
+			$tag = 'meta:' . $key;
+			if ( isset( $values[ $tag ] ) ) {
+				continue; // Set by the amet_merge_tags filter.
+			}
+			$allowed = $event_id && (bool) apply_filters( 'amet_allowed_meta_key', 0 !== strpos( $key, '_' ), $key, $event_id );
+			$value   = $allowed ? get_post_meta( $event_id, $key, true ) : '';
+			$values[ $tag ] = is_scalar( $value ) ? (string) $value : '';
+		}
+		return $values;
+	}
+
+	/**
+	 * Whether a tag holds a URL: tags ending in _link, and {meta:…} tags ending in _url or _link.
+	 */
+	public static function is_url_tag( $tag ) {
+		$tag = (string) $tag;
+		if ( str_ends_with( $tag, '_link' ) ) {
+			return true;
+		}
+		return 0 === strpos( $tag, 'meta:' ) && str_ends_with( $tag, '_url' );
+	}
+
+	/**
 	 * @param string $mode 'html' (escaped body) or 'text' (subject: raw, single line).
 	 */
 	public static function render( $template, $values, $mode = 'html' ) {
-		$template = preg_replace_callback( '/\{if:([a-z0-9_]+)\}(.*?)\{\/if\}/s', function ( $m ) use ( $values ) {
+		$template = preg_replace_callback( '/\{if:(' . self::TAG . ')\}(.*?)\{\/if\}/s', function ( $m ) use ( $values ) {
 			return isset( $values[ $m[1] ] ) && '' !== trim( (string) $values[ $m[1] ] ) ? $m[2] : '';
 		}, (string) $template );
 
@@ -106,13 +178,15 @@ class MergeTags {
 		foreach ( $values as $tag => $v ) {
 			$v = (string) $v;
 			if ( 'html' === $mode ) {
-				$v = str_ends_with( $tag, '_link' ) ? esc_url( $v ) : esc_html( $v );
+				$v = self::is_url_tag( $tag ) ? esc_url( $v ) : esc_html( $v );
 			} else {
 				$v = trim( preg_replace( '/[\r\n]+/', ' ', wp_strip_all_tags( $v ) ) );
 			}
 			$map[ '{' . $tag . '}' ] = $v;
-			// TinyMCE can URL-encode braces inside href attributes.
+			// TinyMCE can URL-encode braces inside href attributes (and kses lowercases "%7B" before "meta:").
 			$map[ '%7B' . $tag . '%7D' ] = $v;
+			$map[ '%7b' . $tag . '%7D' ] = $v;
+			$map[ '%7b' . $tag . '%7d' ] = $v;
 		}
 		return strtr( $template, $map );
 	}

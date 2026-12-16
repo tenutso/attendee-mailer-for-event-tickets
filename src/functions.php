@@ -68,3 +68,14 @@ function amet_user_can_message( $event_id, $user_id = 0 ) {
 function amet_admin_url( $args = array() ) {
 	return add_query_arg( array_merge( array( 'page' => 'amet-messages' ), $args ), admin_url( \AttendeeMailer\Admin\Menu::parent_slug() ) );
 }
+
+/**
+ * Clean a message body like wp_kses_post(), keeping {meta:KEY} tags in links.
+ *
+ * Kses reads "{meta:" in an href as an unknown URL protocol and strips it, so this
+ * adds it to the allowed protocols for this call only. Everything else, including
+ * javascript: links, is cleaned exactly as wp_kses_post() does.
+ */
+function amet_kses_body( $html ) {
+	return wp_kses( (string) $html, 'post', array_merge( wp_allowed_protocols(), array( '{meta', '%7bmeta' ) ) );
+}

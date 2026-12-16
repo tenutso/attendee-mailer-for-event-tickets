@@ -343,7 +343,7 @@ class MessagesPage {
 			'type'     => $type,
 			'event_id' => $event_id,
 			'subject'  => sanitize_text_field( wp_unslash( $_POST['subject'] ?? '' ) ),
-			'body'     => wp_kses_post( wp_unslash( $_POST['amet_body'] ?? '' ) ),
+			'body'     => amet_kses_body( wp_unslash( $_POST['amet_body'] ?? '' ) ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- amet_kses_body() is wp_kses() with the post rules.
 			'filters'  => $filters,
 			'send_at'  => $send_at,
 			'draft'    => $draft,

@@ -291,7 +291,7 @@ class Rules {
 	public static function save( $data, $post_id = 0 ) {
 		$enabled = ! empty( $data['enabled'] );
 		$subject = sanitize_text_field( $data['subject'] ?? '' );
-		$body    = wp_kses_post( $data['body'] ?? '' );
+		$body    = amet_kses_body( $data['body'] ?? '' );
 		if ( $enabled && ( '' === $subject || '' === trim( wp_strip_all_tags( $body ) ) ) ) {
 			return new \WP_Error( 'amet_empty', __( 'Enter a subject and a message before turning the reminder on.', 'attendee-mailer-for-event-tickets' ) );
 		}
@@ -304,7 +304,16 @@ class Rules {
 		if ( $post_id ) {
 			$postarr['ID'] = (int) $post_id;
 		}
+		// The body was cleaned by amet_kses_body() above. WordPress would run kses on it again for
+		// users without unfiltered_html, which strips {meta:KEY} links, so skip that second pass here.
+		$kses = has_filter( 'content_save_pre', 'wp_filter_post_kses' );
+		if ( $kses ) {
+			remove_filter( 'content_save_pre', 'wp_filter_post_kses' );
+		}
 		$id = wp_insert_post( wp_slash( $postarr ), true );
+		if ( $kses ) {
+			add_filter( 'content_save_pre', 'wp_filter_post_kses' );
+		}
 		if ( is_wp_error( $id ) ) {
 			return $id;
 		}

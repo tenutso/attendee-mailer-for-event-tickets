@@ -14,10 +14,15 @@ class Mailer {
 	/**
 	 * Render subject, HTML and plain text for one recipient.
 	 *
+	 * @param string $subject_tpl Subject with merge tags.
+	 * @param string $body_tpl    Body with merge tags.
+	 * @param array  $values      Tag values from MergeTags::values().
+	 * @param int    $event_id    Event whose custom fields fill {meta:KEY} tags (0: they stay empty).
 	 * @return array{subject:string,html:string,text:string}
 	 */
-	public static function build( $subject_tpl, $body_tpl, $values ) {
-		$body = wpautop( (string) $body_tpl );
+	public static function build( $subject_tpl, $body_tpl, $values, $event_id = 0 ) {
+		$values = MergeTags::add_meta( $values, $subject_tpl . ' ' . $body_tpl, (int) $event_id );
+		$body   = wpautop( (string) $body_tpl );
 		if ( amet_option( 'footer_enabled' ) && false === strpos( $body_tpl, 'unsubscribe_link' ) ) {
 			$body .= '<div class="amet-footer" style="margin-top:28px;padding-top:12px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;">' . wpautop( (string) amet_option( 'footer_text' ) ) . '</div>';
 		}

@@ -143,7 +143,7 @@ $when       = $later ? $send_at : amet_now() + HOUR_IN_SECONDS;
 			<input type="text" id="amet-subject" name="subject" class="large-text" required value="<?php echo esc_attr( $prefill['subject'] ?? '' ); ?>">
 		</p>
 		<div class="amet-tags">
-			<?php foreach ( MergeTags::groups() as $group => $tags ) : ?>
+			<?php foreach ( MergeTags::groups( $event_id ) as $group => $tags ) : ?>
 				<span class="amet-tags__group"><?php echo esc_html( $group ); ?>:</span>
 				<?php foreach ( $tags as $tag ) : ?>
 					<button type="button" class="button button-small amet-tag" data-tag="{<?php echo esc_attr( $tag ); ?>}">{<?php echo esc_html( $tag ); ?>}</button>
@@ -159,6 +159,7 @@ $when       = $later ? $send_at : amet_now() + HOUR_IN_SECONDS;
 				);
 				?>
 			</p>
+			<p class="description"><?php /* translators: 1: tag syntax, 2: example tag. */ printf( esc_html__( 'Use %1$s to insert one of the event’s custom fields, for example %2$s. Field names ending in _url or _link are treated as links.', 'attendee-mailer-for-event-tickets' ), '<code>{meta:KEY}</code>', '<code>{meta:zoom_url}</code>' ); ?></p>
 		</div>
 		<?php
 		wp_editor( $prefill['body'] ?? '', 'amet_body', array(

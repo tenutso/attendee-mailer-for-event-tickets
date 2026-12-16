@@ -125,7 +125,7 @@ class Settings {
 						$out[ $key ] = empty( $v ) ? 0 : 1;
 						break;
 					case 'html':
-						$out[ $key ] = wp_kses_post( $v );
+						$out[ $key ] = amet_kses_body( $v );
 						break;
 					case 'email':
 						$out[ $key ] = sanitize_email( $v );

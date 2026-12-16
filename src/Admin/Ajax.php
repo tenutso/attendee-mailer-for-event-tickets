@@ -66,9 +66,9 @@ class Ajax {
 		}
 		$first   = $first ?: MergeTags::sample_recipient();
 		$subject = sanitize_text_field( wp_unslash( $_POST['subject'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
-		$body    = wp_kses_post( wp_unslash( $_POST['amet_body'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		$body    = amet_kses_body( wp_unslash( $_POST['amet_body'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- amet_kses_body() is wp_kses() with the post rules.
 		$values  = MergeTags::values( $event_id, MergeTags::recipient_context( $first ), 0 );
-		return Mailer::build( $subject, $body, $values );
+		return Mailer::build( $subject, $body, $values, $event_id );
 	}
 
 	public static function preview() {

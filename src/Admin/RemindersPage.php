@@ -312,7 +312,7 @@ class RemindersPage {
 			'direction' => sanitize_key( $_POST['direction'] ?? '' ),
 			'anchor'    => sanitize_key( $_POST['anchor'] ?? '' ),
 			'subject'   => sanitize_text_field( wp_unslash( $_POST['subject'] ?? '' ) ),
-			'body'      => wp_kses_post( wp_unslash( $_POST['amet_body'] ?? '' ) ),
+			'body'      => amet_kses_body( wp_unslash( $_POST['amet_body'] ?? '' ) ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- amet_kses_body() is wp_kses() with the post rules.
 			'scope'     => Rules::sanitize_scope( map_deep( wp_unslash( $_POST['scope'] ?? array() ), 'absint' ) ),
 		);
 

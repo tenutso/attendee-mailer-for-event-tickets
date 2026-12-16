@@ -19,6 +19,7 @@ Event Tickets can sell tickets and take RSVPs, but it can't email the people who
 * Write a message to the attendees of any event, with a live preview and a test send to yourself.
 * Choose who gets it: by ticket type, RSVP answer (going / not going), check-in status and order status. A live count shows how many emails will go out.
 * Personalise it with merge tags such as `{attendee_first_name}`, `{event_title}`, `{event_date}`, `{event_venue}` and `{my_tickets_link}`. Wrap optional text in `{if:event_venue}…{/if}` to show it only when there is a value.
+* Insert any of the event's custom fields with `{meta:KEY}`, for example a Zoom link stored in `zoom_url`.
 * Send now, schedule for later, or save as a draft. Drafts and scheduled messages can be edited, and any message can be copied as a new one.
 * Select attendees on the Event Tickets Attendees screen and use the **Email selected attendees** bulk action to message exactly those people.
 
@@ -81,6 +82,14 @@ When an event's categories, tags or organizers change, its reminders are planned
 
 A theme or plugin on your site uses the `amet_event_reminder_rules` filter to add, remove or change reminders for some events. Reminders follow the changed rules, so an "All events (site-wide)" reminder may not go to every event. The notice lists the affected upcoming events, and each event's "Attendee reminders" box shows what was added, removed or changed. To change this, edit the code that uses the filter.
 
+= How do I use an event's custom fields in a message? =
+
+Write `{meta:KEY}`, where KEY is the custom field's name: for example `{meta:zoom_url}` or `{meta:room}`. It works in the subject, the body, and `{if:meta:KEY}…{/if}` blocks. If the field name ends in `_url` or `_link`, the value is treated as a link, so you can use it in a link's address: `<a href="{meta:zoom_url}">Join</a>`. Other values are inserted as plain text.
+
+Field names starting with an underscore (`_`) are private to plugins and stay empty unless a developer allows them with the `amet_allowed_meta_key` filter. Fields holding lists or other structured data stay empty.
+
+Tags added by code through the `amet_merge_tags` filter appear in the tag picker under "Custom".
+
 = Does unsubscribing stop ticket confirmations? =
 
 No. It only stops messages sent by this plugin. Ticket and order emails from Event Tickets are not affected.
@@ -113,6 +122,8 @@ Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in 
 
 = 1.1.0 =
 * New: limit an all-events reminder to some event categories, tags or organizers.
+* New: `{meta:KEY}` merge tag for an event's custom fields, with the `amet_allowed_meta_key` filter for private (underscore) fields.
+* New: tags added through the `amet_merge_tags` filter appear in the tag picker under "Custom".
 * New: a notice in the event's reminder box and on the Reminders page when custom code (the `amet_event_reminder_rules` filter) changes which reminders apply.
 
 = 1.0.0 =

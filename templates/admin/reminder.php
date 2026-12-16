@@ -172,13 +172,14 @@ $statuses = $resolved
 			<input type="text" id="amet-subject" name="subject" class="large-text" value="<?php echo esc_attr( $rule['subject'] ); ?>">
 		</p>
 		<div class="amet-tags">
-			<?php foreach ( MergeTags::groups() as $group => $tags ) : ?>
+			<?php foreach ( MergeTags::groups( $preview_event ) as $group => $tags ) : ?>
 				<span class="amet-tags__group"><?php echo esc_html( $group ); ?>:</span>
 				<?php foreach ( $tags as $tag ) : ?>
 					<button type="button" class="button button-small amet-tag" data-tag="{<?php echo esc_attr( $tag ); ?>}">{<?php echo esc_html( $tag ); ?>}</button>
 				<?php endforeach; ?>
 			<?php endforeach; ?>
 			<p class="description"><?php /* translators: %s: example conditional block. */ printf( esc_html__( 'Wrap optional content in %s to show it only when the tag has a value.', 'attendee-mailer-for-event-tickets' ), '<code>{if:event_venue}…{/if}</code>' ); ?></p>
+			<p class="description"><?php /* translators: 1: tag syntax, 2: example tag. */ printf( esc_html__( 'Use %1$s to insert one of the event’s custom fields, for example %2$s. Field names ending in _url or _link are treated as links.', 'attendee-mailer-for-event-tickets' ), '<code>{meta:KEY}</code>', '<code>{meta:zoom_url}</code>' ); ?></p>
 		</div>
 		<?php
 		wp_editor( $rule['body'], 'amet_body', array(

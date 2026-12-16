@@ -166,7 +166,7 @@ class Runner {
 
 		$context = (array) json_decode( (string) $row->context, true );
 		$values  = MergeTags::values( $msg->event_id, $context, $mid );
-		$email   = Mailer::build( $msg->subject, $msg->body, $values );
+		$email   = Mailer::build( $msg->subject, $msg->body, $values, (int) $msg->event_id );
 		$result  = Mailer::send( $row->email, $email, array(
 			'event_id'   => (int) $msg->event_id,
 			'message_id' => $mid,
