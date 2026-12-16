@@ -18,6 +18,7 @@ Event Tickets can sell tickets and take RSVPs, but it can't email the people who
 
 * Write a message to the attendees of any event, with a live preview and a test send to yourself.
 * Choose who gets it: by ticket type, RSVP answer (going / not going), check-in status and order status. A live count shows how many emails will go out.
+* Brand it with your logo and accent colour, turn links into buttons, or use your own layout from your theme.
 * Personalise it with merge tags such as `{attendee_first_name}`, `{event_title}`, `{event_date}`, `{event_venue}` and `{my_tickets_link}`. Wrap optional text in `{if:event_venue}…{/if}` to show it only when there is a value.
 * Insert any of the event's custom fields with `{meta:KEY}`, for example a Zoom link stored in `zoom_url`.
 * Add-to-calendar links: `{add_to_calendar_link}` (an .ics file for Apple Calendar, Outlook and Google Calendar) and `{google_calendar_link}`.
@@ -124,9 +125,15 @@ Yes, if you tick **Service message** on the reminder. Use it for reminders that 
 
 No. It only stops messages sent by this plugin. Ticket and order emails from Event Tickets are not affected.
 
+= Can I add my logo and colours? =
+
+Yes. Under **Messaging Settings → Email design**, choose a header logo from the Media Library, its width, and an accent colour. The accent colour is used for links, buttons and a thin bar across the top of each email. If links in that colour would be hard to read on white, they use a darker shade of it.
+
+To turn a link into a button, click in the link in the message editor and choose **Formats → Button**. Buttons use the accent colour (or blue when none is set), with white or dark text, whichever reads better. In the Text tab, add `class="amet-button"` to the link.
+
 = Can I change the email layout? =
 
-Yes. Use the `amet_email_html` filter to change or replace the HTML wrapper.
+Yes. Copy `templates/email-wrapper.php` from the plugin to `yourtheme/attendee-mailer/email-wrapper.php` and edit it there; a child theme's copy is used first. Your copy keeps working across plugin updates. It receives `$content` (the message, already rendered), `$subject` and `$brand` (logo and colours from Email design). Developers can also use the `amet_email_template` filter to load another file, or `amet_email_html` to change the finished HTML.
 
 = Who can send messages? =
 
@@ -189,7 +196,11 @@ All hooks start with `amet_`. Put examples in a small plugin or your theme's fun
 
 **amet_user_can_message** `( bool $can, int $event_id, int $user_id )` — final say on whether a user may message an event's attendees.
 
-**amet_email_html** `( string $html, string $content, array $values )` — change or replace the email's HTML layout.
+**amet_email_template** `( string $path )` — the email layout file. By default it is `yourtheme/attendee-mailer/email-wrapper.php` when the theme has one, else the plugin's own.
+
+    add_filter( 'amet_email_template', fn() => WP_CONTENT_DIR . '/email-layouts/attendee.php' );
+
+**amet_email_html** `( string $html, string $content, array $values )` — change or replace the email's finished HTML.
 
 **amet_email_headers** `( string[] $headers, string $to, array $context )` — change the email headers, for example to add a Bcc.
 
@@ -242,6 +253,11 @@ All hooks start with `amet_`. Put examples in a small plugin or your theme's fun
 5. Reminders and planned sends on the event edit screen.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: Email design settings: a header logo (with width) and an accent colour for links, buttons and a bar across the top of each email. Links use a darker shade when needed to stay readable.
+* New: Formats → Button in the message editor turns a link into a button.
+* New: themes can override the email layout with `yourtheme/attendee-mailer/email-wrapper.php`; new `amet_email_template` filter.
 
 = 1.1.0 =
 * New: limit an all-events reminder to some event categories, tags or organizers.

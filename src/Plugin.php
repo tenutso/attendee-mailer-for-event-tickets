@@ -28,6 +28,7 @@ class Plugin {
 
 		if ( is_admin() ) {
 			Admin\Menu::register();
+			Admin\Editor::register();
 			Admin\MessagesPage::register();
 			Admin\RemindersPage::register();
 			Admin\Ajax::register();

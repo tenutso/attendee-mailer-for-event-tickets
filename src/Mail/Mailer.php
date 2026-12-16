@@ -34,16 +34,130 @@ class Mailer {
 		}
 		$content = MergeTags::render( $body, $values, 'html' );
 		$subject = MergeTags::render( $subject_tpl, $values, 'text' );
+		$text    = self::to_text( $content );
+		$brand   = self::brand();
+		$content = self::style_links( $content, $brand );
 
 		ob_start();
-		include AMET_DIR . 'templates/email-wrapper.php';
+		include self::template_path();
 		$html = (string) apply_filters( 'amet_email_html', ob_get_clean(), $content, $values );
 
 		return array(
 			'subject' => $subject,
 			'html'    => $html,
-			'text'    => self::to_text( $content ),
+			'text'    => $text,
 		);
+	}
+
+	/**
+	 * The email layout: the theme's attendee-mailer/email-wrapper.php (child theme first) when there is one,
+	 * otherwise the plugin's own.
+	 */
+	public static function template_path() {
+		$default = AMET_DIR . 'templates/email-wrapper.php';
+		$path    = locate_template( array( 'attendee-mailer/email-wrapper.php' ) );
+		$path    = (string) apply_filters( 'amet_email_template', $path ? $path : $default );
+		return is_readable( $path ) ? $path : $default;
+	}
+
+	/**
+	 * Branding from Messaging Settings → Email design, for the layout.
+	 *
+	 * @return array{logo_url:string,logo_width:int,accent:string,link:string,accent_text:string,button:string,site_name:string,home_url:string}
+	 */
+	public static function brand() {
+		$logo   = (int) amet_option( 'logo_id' );
+		$url    = $logo ? wp_get_attachment_image_url( $logo, 'full' ) : '';
+		$accent = (string) sanitize_hex_color( (string) amet_option( 'accent_color' ) );
+		$button = $accent ? $accent : '#2271b1';
+		return array(
+			'logo_url'    => $url ? $url : '',
+			'logo_width'  => max( 40, min( 600, (int) amet_option( 'logo_width' ) ) ),
+			'accent'      => $accent,
+			'link'        => $accent ? self::readable_on_white( $accent ) : '',
+			'button'      => $button,
+			'accent_text' => self::text_on( $button ),
+			'site_name'   => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
+			'home_url'    => home_url( '/' ),
+		);
+	}
+
+	/**
+	 * RGB channels (0–255) of a #rgb or #rrggbb colour; null when it isn't one.
+	 */
+	private static function rgb( $hex ) {
+		$hex = ltrim( (string) $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		if ( ! preg_match( '/^[0-9a-f]{6}$/i', $hex ) ) {
+			return null;
+		}
+		return array_map( 'hexdec', str_split( $hex, 2 ) );
+	}
+
+	/**
+	 * WCAG relative luminance of RGB channels.
+	 */
+	private static function luminance( $rgb ) {
+		$lum = 0;
+		foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $w ) {
+			$c    = $rgb[ $i ] / 255;
+			$lum += $w * ( $c <= 0.03928 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 ) );
+		}
+		return $lum;
+	}
+
+	/**
+	 * White or near-black, whichever reads better on the given background colour.
+	 */
+	public static function text_on( $hex ) {
+		$rgb = self::rgb( $hex );
+		if ( ! $rgb ) {
+			return '#ffffff';
+		}
+		$lum = self::luminance( $rgb );
+		// Contrast against white is 1.05/(L+0.05); against #111827 (L≈0.0123) it is (L+0.05)/0.0623.
+		return ( 1.05 / ( $lum + 0.05 ) ) >= ( ( $lum + 0.05 ) / 0.0623 ) ? '#ffffff' : '#111827';
+	}
+
+	/**
+	 * The colour itself when link text in it is readable on white (WCAG 4.5:1); otherwise the nearest darker shade that is.
+	 */
+	public static function readable_on_white( $hex ) {
+		$rgb = self::rgb( $hex );
+		if ( ! $rgb ) {
+			return '';
+		}
+		for ( $i = 0; $i < 40 && 1.05 / ( self::luminance( $rgb ) + 0.05 ) < 4.5; $i++ ) {
+			$rgb = array_map(
+				function ( $c ) {
+					return (int) floor( $c * 0.92 );
+				},
+				$rgb
+			);
+		}
+		return sprintf( '#%02x%02x%02x', $rgb[0], $rgb[1], $rgb[2] );
+	}
+
+	/**
+	 * Inline the accent colour on links and the button look on links with the amet-button class.
+	 * Styles already on a link win, because they come after ours.
+	 */
+	public static function style_links( $html, $brand ) {
+		if ( false === stripos( $html, '<a' ) ) {
+			return $html;
+		}
+		$p = new \WP_HTML_Tag_Processor( $html );
+		while ( $p->next_tag( 'a' ) ) {
+			$own = trim( (string) $p->get_attribute( 'style' ) );
+			if ( $p->has_class( 'amet-button' ) ) {
+				$p->set_attribute( 'style', 'display:inline-block;padding:10px 22px;border-radius:4px;background:' . $brand['button'] . ';color:' . $brand['accent_text'] . ';font-weight:600;text-decoration:none;' . $own );
+			} elseif ( $brand['link'] && '' === $own ) {
+				$p->set_attribute( 'style', 'color:' . $brand['link'] . ';' );
+			}
+		}
+		return $p->get_updated_html();
 	}
 
 	public static function to_text( $html ) {

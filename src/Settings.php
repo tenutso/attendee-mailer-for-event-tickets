@@ -32,6 +32,14 @@ class Settings {
 					'retry_delay' => array( 'label' => __( 'Retry delay (minutes)', 'attendee-mailer-for-event-tickets' ), 'type' => 'number', 'default' => 10, 'min' => 1, 'max' => 1440 ),
 				),
 			),
+			'design'      => array(
+				'title'  => __( 'Email design', 'attendee-mailer-for-event-tickets' ),
+				'fields' => array(
+					'logo_id'      => array( 'label' => __( 'Header logo', 'attendee-mailer-for-event-tickets' ), 'type' => 'image', 'help' => __( 'Shown centred at the top of every email, linked to your site. Use a PNG or JPG; many email apps don’t show SVG or WebP.', 'attendee-mailer-for-event-tickets' ) ),
+					'logo_width'   => array( 'label' => __( 'Logo width (pixels)', 'attendee-mailer-for-event-tickets' ), 'type' => 'number', 'default' => 200, 'min' => 40, 'max' => 600, 'help' => __( 'Upload the image at twice this width so it stays sharp on high-resolution screens.', 'attendee-mailer-for-event-tickets' ) ),
+					'accent_color' => array( 'label' => __( 'Accent colour', 'attendee-mailer-for-event-tickets' ), 'type' => 'color', 'help' => __( 'Used for links, buttons and a thin bar across the top of the email. Links use a darker shade when needed to stay readable on white. Leave empty to keep email apps’ default link colour. To make a link a button in the message editor, click in the link and choose Formats → Button.', 'attendee-mailer-for-event-tickets' ) ),
+				),
+			),
 			'unsubscribe' => array(
 				'title'  => __( 'Unsubscribe', 'attendee-mailer-for-event-tickets' ),
 				'fields' => array(
@@ -77,6 +85,7 @@ class Settings {
 		'batch'               => 20,
 		'attempts'            => 3,
 		'retry_delay'         => 10,
+		'logo_width'          => 200,
 		'footer_enabled'      => 1,
 		'list_unsubscribe'    => 'auto',
 		'reminders_active'    => 0,
@@ -133,6 +142,13 @@ class Settings {
 					case 'url':
 						$out[ $key ] = esc_url_raw( $v );
 						break;
+					case 'image':
+						$id          = absint( $v );
+						$out[ $key ] = $id && wp_attachment_is_image( $id ) ? $id : 0;
+						break;
+					case 'color':
+						$out[ $key ] = (string) sanitize_hex_color( trim( (string) $v ) );
+						break;
 					case 'number':
 						$n = '' === $v ? (int) ( $f['default'] ?? 0 ) : absint( $v );
 						if ( isset( $f['min'] ) ) {
@@ -185,6 +201,18 @@ class Settings {
 												<option value="<?php echo esc_attr( $ov ); ?>" <?php selected( $val, $ov ); ?>><?php echo esc_html( $ol ); ?></option>
 											<?php endforeach; ?>
 										</select>
+									<?php elseif ( 'image' === $f['type'] ) : ?>
+										<?php $img = $val ? wp_get_attachment_image_url( (int) $val, 'medium' ) : ''; ?>
+										<div class="amet-image-field" data-title="<?php esc_attr_e( 'Choose the email logo', 'attendee-mailer-for-event-tickets' ); ?>" data-button="<?php esc_attr_e( 'Use this image', 'attendee-mailer-for-event-tickets' ); ?>">
+											<input type="hidden" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo $img ? (int) $val : ''; ?>">
+											<img class="amet-image-preview" src="<?php echo esc_url( $img ); ?>" alt="" <?php echo $img ? '' : 'hidden'; ?>>
+											<p>
+												<button type="button" class="button amet-image-choose"><?php esc_html_e( 'Choose image', 'attendee-mailer-for-event-tickets' ); ?></button>
+												<button type="button" class="button-link amet-image-remove" <?php echo $img ? '' : 'hidden'; ?>><?php esc_html_e( 'Remove', 'attendee-mailer-for-event-tickets' ); ?></button>
+											</p>
+										</div>
+									<?php elseif ( 'color' === $f['type'] ) : ?>
+										<input id="<?php echo esc_attr( $id ); ?>" type="text" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $val ); ?>" class="amet-color" maxlength="7" placeholder="#2271b1">
 									<?php elseif ( 'checkbox' === $f['type'] ) : ?>
 										<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="0">
 										<input id="<?php echo esc_attr( $id ); ?>" type="checkbox" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $val, 1 ); ?>>

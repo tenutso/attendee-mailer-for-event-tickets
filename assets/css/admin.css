@@ -49,3 +49,17 @@
 .amet-rule:has(.amet-rule__on input:not(:checked)) { border-left-color: #c3c4c7; opacity: .75; }
 .amet-metabox__modes label { display: inline-block; margin-right: 18px; }
 .amet-metabox__summary { margin: 4px 0 8px 18px; list-style: disc; }
+
+/* Messaging Settings: email logo picker. */
+.amet-image-preview {
+	display: block;
+	max-width: 300px;
+	max-height: 120px;
+	margin-bottom: 4px;
+	padding: 6px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+}
+.amet-image-preview[hidden] {
+	display: none;
+}

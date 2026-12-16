@@ -40,6 +40,12 @@ class Menu {
 		if ( $event ) {
 			return;
 		}
+		if ( 'amet-settings' === $page ) {
+			wp_enqueue_media();
+			wp_enqueue_style( 'wp-color-picker' );
+			wp_enqueue_script( 'amet-settings', AMET_URL . 'assets/js/settings.js', array( 'jquery', 'wp-color-picker' ), self::ver( 'assets/js/settings.js' ), true );
+			return;
+		}
 		$view = sanitize_key( $_GET['tab'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
 		$cfg  = array(
 			'ajax'  => admin_url( 'admin-ajax.php' ),
