@@ -31,6 +31,7 @@ class Planner {
 			'disabled'     => __( 'Turned off', 'attendee-mailer-for-event-tickets' ),
 			'removed'      => __( 'Reminder deleted or moved to another event', 'attendee-mailer-for-event-tickets' ),
 			'event_opt_out' => __( 'Event skips all-events reminders', 'attendee-mailer-for-event-tickets' ),
+			'out_of_scope' => __( 'Event no longer matches the reminder’s categories, tags or organizers', 'attendee-mailer-for-event-tickets' ),
 			'unpublished'  => __( 'Event not published', 'attendee-mailer-for-event-tickets' ),
 			'no_tickets'   => __( 'Event has no tickets', 'attendee-mailer-for-event-tickets' ),
 		);
@@ -54,9 +55,27 @@ class Planner {
 				self::dirty( $post_id );
 			}
 		} );
+		// Categories and tags decide which scoped all-events reminders apply.
+		add_action( 'set_object_terms', function ( $object_id, $terms, $tt_ids, $taxonomy, $append, $old_tt_ids ) {
+			if ( in_array( $taxonomy, array( 'tribe_events_cat', 'post_tag' ), true ) && 'tribe_events' === get_post_type( $object_id ) ) {
+				$new = array_map( 'intval', (array) $tt_ids );
+				$old = array_map( 'intval', (array) $old_tt_ids );
+				sort( $new );
+				sort( $old );
+				if ( $new !== $old ) {
+					self::dirty( $object_id );
+				}
+			}
+		}, 10, 6 );
+		// The Events Calendar saves organizers by deleting and re-adding _EventOrganizerID rows.
+		add_action( 'deleted_post_meta', function ( $meta_ids, $object_id, $key ) {
+			if ( '_EventOrganizerID' === $key ) {
+				self::dirty( $object_id );
+			}
+		}, 10, 3 );
 		foreach ( array( 'added_post_meta', 'updated_post_meta' ) as $hook ) {
 			add_action( $hook, function ( $meta_id, $object_id, $key, $value ) {
-				if ( in_array( $key, array( '_EventStartDateUTC', '_EventEndDateUTC' ), true ) ) {
+				if ( in_array( $key, array( '_EventStartDateUTC', '_EventEndDateUTC', '_EventOrganizerID' ), true ) ) {
 					self::dirty( $object_id );
 				} elseif ( in_array( $key, array( '_tec_tickets_commerce_event', '_tribe_rsvp_for_event' ), true ) && 'tribe_events' === get_post_type( (int) $value ) ) {
 					self::dirty( (int) $value ); // A ticket was added to an event.
@@ -351,10 +370,15 @@ class Planner {
 	 * Why a reminder with plans no longer applies to an event.
 	 */
 	private static function missing_reason( $event_id, $rule_key ) {
-		if ( preg_match( '/^p(\d+)$/', $rule_key, $m ) && Rules::skips_global( $event_id ) ) {
+		if ( preg_match( '/^p(\d+)$/', $rule_key, $m ) ) {
 			$rule = Rules::get( (int) $m[1] );
 			if ( $rule && 0 === $rule['event_id'] ) {
-				return 'event_opt_out';
+				if ( Rules::skips_global( $event_id ) ) {
+					return 'event_opt_out';
+				}
+				if ( ! Rules::in_scope( $rule, $event_id ) ) {
+					return 'out_of_scope';
+				}
 			}
 		}
 		return 'removed';

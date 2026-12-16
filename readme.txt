@@ -28,6 +28,7 @@ Event Tickets can sell tickets and take RSVPs, but it can't email the people who
 * Each reminder has its own recipients, subject and message, and can be turned on or off.
 * Reminders follow date changes, skip times that have already passed, and are not sent once the event has started (or ended, for reminders during the event).
 * Events can opt out of the all-events reminders.
+* Limit an all-events reminder to events in some categories, with some tags or with some organizers.
 
 **Delivery**
 
@@ -69,6 +70,12 @@ Background sending depends on WP-Cron or Action Scheduler, which only run when t
 
 Recipients are worked out when sending starts, so a scheduled message or reminder also reaches people who registered after it was created. Each address gets one email even if it holds several tickets. People who unsubscribed are skipped and shown as "Opted out" in the delivery log.
 
+= Can an all-events reminder go to only some events? =
+
+Yes. When you edit a reminder for **All events (site-wide)**, tick categories, tags or organizers to limit it. Leave a list unticked for no limit. When you tick more than one list, an event must match each of them (for example, category "Online" *and* organizer "Jo"). A category also includes its subcategories. The reminders list shows the limit, for example "All events in: Behind the Mic".
+
+When an event's categories, tags or organizers change, its reminders are planned again. Planned sends for events that no longer match are cancelled with the reason "Event no longer matches the reminder's categories, tags or organizers".
+
 = Does unsubscribing stop ticket confirmations? =
 
 No. It only stops messages sent by this plugin. Ticket and order emails from Event Tickets are not affected.
@@ -98,6 +105,9 @@ Not yet. It supports Tickets Commerce and RSVP. WooCommerce support may come in 
 5. Reminders and planned sends on the event edit screen.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: limit an all-events reminder to some event categories, tags or organizers.
 
 = 1.0.0 =
 * First public release.

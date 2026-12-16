@@ -112,7 +112,7 @@ class RemindersPage {
 							</div>
 						<?php endif; ?>
 					</td>
-					<td><?php echo $r['event_id'] ? esc_html( get_the_title( $r['event_id'] ) ) : '<em>' . esc_html__( 'All events', 'attendee-mailer-for-event-tickets' ) . '</em>'; ?></td>
+					<td><?php echo $r['event_id'] ? esc_html( get_the_title( $r['event_id'] ) ) : '<em>' . esc_html( Rules::describe_scope( $r ) ) . '</em>'; ?></td>
 					<td><?php echo esc_html( Rules::describe( $r ) ); ?></td>
 					<td><?php echo esc_html( Rules::describe_recipients( $r ) ); ?></td>
 					<td><?php echo $r['enabled'] ? '<span class="amet-badge amet-badge--sent">' . esc_html__( 'On', 'attendee-mailer-for-event-tickets' ) . '</span>' : '<span class="amet-badge">' . esc_html__( 'Off', 'attendee-mailer-for-event-tickets' ) . '</span>'; ?></td>
@@ -157,6 +157,7 @@ class RemindersPage {
 				'anchor'    => 'start',
 				'subject'   => '',
 				'body'      => '',
+				'scope'     => Rules::sanitize_scope( array() ),
 			);
 		}
 		if ( $id && ! Rules::user_can_edit( $rule['event_id'] ) ) {
@@ -180,6 +181,42 @@ class RemindersPage {
 		$resolved      = $rule['event_id'] > 0 ? Resolver::resolve( $rule['event_id'], $rule['filters'] ) : null;
 		$plans         = $id ? self::plans( $rule ) : array();
 		include AMET_DIR . 'templates/admin/reminder.php';
+	}
+
+	/**
+	 * Choices for the scope of an all-events reminder.
+	 *
+	 * @return array{categories:array<int,string>,tags:array<int,string>,organizers:array<int,string>}
+	 */
+	public static function scope_choices() {
+		$terms = function ( $taxonomy ) {
+			$out   = array();
+			$found = get_terms( array(
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
+				'number'     => 500,
+			) );
+			foreach ( is_array( $found ) ? $found : array() as $t ) {
+				$out[ (int) $t->term_id ] = $t->name;
+			}
+			return $out;
+		};
+		$organizers = array();
+		foreach ( get_posts( array(
+			'post_type'      => 'tribe_organizer',
+			'post_status'    => 'publish',
+			'posts_per_page' => 500,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+		) ) as $o ) {
+			$organizers[ (int) $o->ID ] = get_the_title( $o );
+		}
+		return array(
+			'categories' => $terms( 'tribe_events_cat' ),
+			'tags'       => $terms( 'post_tag' ),
+			'organizers' => $organizers,
+		);
 	}
 
 	/**
@@ -240,6 +277,7 @@ class RemindersPage {
 			'anchor'    => sanitize_key( $_POST['anchor'] ?? '' ),
 			'subject'   => sanitize_text_field( wp_unslash( $_POST['subject'] ?? '' ) ),
 			'body'      => wp_kses_post( wp_unslash( $_POST['amet_body'] ?? '' ) ),
+			'scope'     => Rules::sanitize_scope( map_deep( wp_unslash( $_POST['scope'] ?? array() ), 'absint' ) ),
 		);
 
 		$warning = '';

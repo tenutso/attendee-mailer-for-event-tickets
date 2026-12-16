@@ -11,6 +11,7 @@
  */
 
 use AttendeeMailer\Admin\MessagesPage;
+use AttendeeMailer\Admin\RemindersPage;
 use AttendeeMailer\Mail\MergeTags;
 use AttendeeMailer\Reminders\Planner;
 use AttendeeMailer\Reminders\Rules;
@@ -60,6 +61,29 @@ $statuses = $resolved
 		</select>
 		<?php if ( 0 === $event_id ) : ?>
 			<p class="description"><?php esc_html_e( 'Sent for every published event with tickets, unless an event opts out in its “Attendee reminders” box.', 'attendee-mailer-for-event-tickets' ); ?></p>
+			<?php
+			$scope_choices = RemindersPage::scope_choices();
+			$scope_labels  = array(
+				'categories' => __( 'Only events in these categories', 'attendee-mailer-for-event-tickets' ),
+				'tags'       => __( 'Only events with these tags', 'attendee-mailer-for-event-tickets' ),
+				'organizers' => __( 'Only events with these organizers', 'attendee-mailer-for-event-tickets' ),
+			);
+			?>
+			<div class="amet-filters amet-scope">
+				<?php foreach ( $scope_labels as $field => $field_label ) : ?>
+					<?php if ( $scope_choices[ $field ] || $rule['scope'][ $field ] ) : ?>
+						<fieldset>
+							<legend><?php echo esc_html( $field_label ); ?></legend>
+							<div class="amet-checklist">
+								<?php foreach ( $scope_choices[ $field ] as $choice_id => $choice_name ) : ?>
+									<label><input type="checkbox" name="scope[<?php echo esc_attr( $field ); ?>][]" value="<?php echo (int) $choice_id; ?>" <?php checked( in_array( (int) $choice_id, $rule['scope'][ $field ], true ) ); ?>> <?php echo esc_html( $choice_name ); ?></label>
+								<?php endforeach; ?>
+							</div>
+						</fieldset>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</div>
+			<p class="description"><?php esc_html_e( 'Leave a list unticked for no limit. When you tick more than one list, an event must match each of them. A category includes its subcategories.', 'attendee-mailer-for-event-tickets' ); ?></p>
 		<?php endif; ?>
 	</section>
 

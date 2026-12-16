@@ -6,6 +6,8 @@
 .amet-filters fieldset { min-width: 180px; }
 .amet-filters legend { font-weight: 600; margin-bottom: 6px; }
 .amet-filters label { display: block; margin: 3px 0; }
+.amet-checklist { max-height: 180px; overflow-y: auto; padding-right: 8px; }
+.amet-scope { margin-top: 12px; }
 .amet-summary { font-size: 14px; padding: 10px 12px; background: #f6f7f7; border-left: 4px solid #2271b1; }
 #amet-recipient-list { max-height: 360px; overflow: auto; }
 .amet-tags { margin: 8px 0 12px; line-height: 2.2; }

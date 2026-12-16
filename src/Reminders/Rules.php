@@ -4,7 +4,8 @@
  *
  * post_title = name, post_content = body, post_status publish = on / draft = off.
  * Meta: _amet_event_id (0 = all events), _amet_filters (recipient filters), _amet_value,
- * _amet_unit, _amet_direction (before|after), _amet_anchor (start|end), _amet_subject.
+ * _amet_unit, _amet_direction (before|after), _amet_anchor (start|end), _amet_subject,
+ * _amet_scope (all-events reminders only: categories, tags and organizers it is limited to).
  *
  * As a rule array, a reminder's id is 'p' . post ID; that id keys the amet_reminders plan rows.
  */
@@ -35,6 +36,9 @@ class Rules {
 			'days'    => __( 'days', 'attendee-mailer-for-event-tickets' ),
 		);
 	}
+
+	/** Scope fields of an all-events reminder. Empty lists mean "no limit". */
+	const SCOPE_FIELDS = array( 'categories', 'tags', 'organizers' );
 
 	/** A reminder before the start may still go out this long after the start. */
 	const START_GRACE = 10 * MINUTE_IN_SECONDS;
@@ -93,7 +97,68 @@ class Rules {
 			'anchor'    => 'end' === $m( '_amet_anchor', '' ) ? 'end' : 'start',
 			'subject'   => (string) $m( '_amet_subject', '' ),
 			'body'      => $post->post_content,
+			'scope'     => self::sanitize_scope( $m( '_amet_scope', array() ) ),
 		);
+	}
+
+	/**
+	 * @param mixed $in Array with categories, tags and organizers (IDs).
+	 * @return array{categories:int[],tags:int[],organizers:int[]}
+	 */
+	public static function sanitize_scope( $in ) {
+		$in  = is_array( $in ) ? $in : array();
+		$out = array();
+		foreach ( self::SCOPE_FIELDS as $field ) {
+			$out[ $field ] = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $in[ $field ] ?? array() ) ) ) ) );
+		}
+		return $out;
+	}
+
+	/**
+	 * Whether an all-events reminder is limited to some categories, tags or organizers.
+	 */
+	public static function has_scope( $rule ) {
+		return 0 === (int) $rule['event_id'] && (bool) array_filter( $rule['scope'] ?? array() );
+	}
+
+	/**
+	 * Organizer IDs of an event.
+	 *
+	 * @return int[]
+	 */
+	public static function event_organizers( $event_id ) {
+		$ids = function_exists( 'tribe_get_organizer_ids' ) ? tribe_get_organizer_ids( $event_id ) : get_post_meta( $event_id, '_EventOrganizerID', false );
+		return array_values( array_filter( array_map( 'absint', (array) $ids ) ) );
+	}
+
+	/**
+	 * Whether an event is inside a reminder's scope. Each non-empty field must match
+	 * (any of its values); a category also matches its subcategories.
+	 */
+	public static function in_scope( $rule, $event_id ) {
+		if ( ! self::has_scope( $rule ) ) {
+			return true;
+		}
+		$scope = $rule['scope'];
+		if ( $scope['categories'] ) {
+			$cats = $scope['categories'];
+			foreach ( $scope['categories'] as $cat ) {
+				$children = get_term_children( $cat, 'tribe_events_cat' );
+				if ( is_array( $children ) ) {
+					$cats = array_merge( $cats, $children );
+				}
+			}
+			if ( ! has_term( array_map( 'intval', $cats ), 'tribe_events_cat', $event_id ) ) {
+				return false;
+			}
+		}
+		if ( $scope['tags'] && ! has_term( $scope['tags'], 'post_tag', $event_id ) ) {
+			return false;
+		}
+		if ( $scope['organizers'] && ! array_intersect( $scope['organizers'], self::event_organizers( $event_id ) ) ) {
+			return false;
+		}
+		return true;
 	}
 
 	public static function get( $post_id ) {
@@ -133,20 +198,32 @@ class Rules {
 	}
 
 	/**
-	 * Reminders that apply to an event: its own, plus all-events ones unless it skips them.
+	 * Reminders that apply to an event: its own, plus all-events ones unless it skips them
+	 * or is outside their scope.
 	 */
 	public static function for_event( $event_id ) {
+		return (array) apply_filters( 'amet_event_reminder_rules', self::for_event_unfiltered( $event_id ), $event_id );
+	}
+
+	/**
+	 * As for_event(), before the amet_event_reminder_rules filter.
+	 */
+	public static function for_event_unfiltered( $event_id ) {
 		$rules = self::query( (int) $event_id );
 		if ( ! self::skips_global( $event_id ) ) {
-			$rules += self::query( 0 );
+			foreach ( self::query( 0 ) as $key => $rule ) {
+				if ( self::in_scope( $rule, $event_id ) ) {
+					$rules[ $key ] = $rule;
+				}
+			}
 		}
-		return (array) apply_filters( 'amet_event_reminder_rules', $rules, $event_id );
+		return $rules;
 	}
 
 	/**
 	 * Create or update a reminder.
 	 *
-	 * @param array $data label, enabled, event_id, filters, value, unit, direction, anchor, subject, body.
+	 * @param array $data label, enabled, event_id, filters, value, unit, direction, anchor, subject, body, scope.
 	 * @return int|\WP_Error Post ID.
 	 */
 	public static function save( $data, $post_id = 0 ) {
@@ -182,6 +259,7 @@ class Rules {
 		update_post_meta( $id, '_amet_direction', 'after' === ( $data['direction'] ?? '' ) ? 'after' : 'before' );
 		update_post_meta( $id, '_amet_anchor', 'end' === ( $data['anchor'] ?? '' ) ? 'end' : 'start' );
 		update_post_meta( $id, '_amet_subject', $subject );
+		update_post_meta( $id, '_amet_scope', $event_id ? self::sanitize_scope( array() ) : self::sanitize_scope( $data['scope'] ?? array() ) );
 		return (int) $id;
 	}
 
@@ -271,6 +349,42 @@ class Rules {
 			$parts[] = sprintf( __( 'orders: %s', 'attendee-mailer-for-event-tickets' ), $f['statuses'] ? implode( ', ', $f['statuses'] ) : __( 'none', 'attendee-mailer-for-event-tickets' ) );
 		}
 		return implode( ' · ', $parts );
+	}
+
+	/**
+	 * Where a reminder applies, e.g. "All events in: Behind the Mic".
+	 */
+	public static function describe_scope( $rule ) {
+		if ( $rule['event_id'] ) {
+			return get_the_title( $rule['event_id'] );
+		}
+		if ( ! self::has_scope( $rule ) ) {
+			return __( 'All events', 'attendee-mailer-for-event-tickets' );
+		}
+		$names = function ( $ids, $taxonomy ) {
+			$out = array();
+			foreach ( $ids as $id ) {
+				$name = $taxonomy ? ( get_term( $id, $taxonomy )->name ?? '' ) : get_the_title( $id );
+				$out[] = '' !== (string) $name ? html_entity_decode( $name, ENT_QUOTES, 'UTF-8' ) : '#' . $id;
+			}
+			return implode( ', ', $out );
+		};
+		$scope = $rule['scope'];
+		$parts = array();
+		if ( $scope['categories'] ) {
+			/* translators: %s: comma-separated event categories. */
+			$parts[] = sprintf( __( 'in: %s', 'attendee-mailer-for-event-tickets' ), $names( $scope['categories'], 'tribe_events_cat' ) );
+		}
+		if ( $scope['tags'] ) {
+			/* translators: %s: comma-separated tags. */
+			$parts[] = sprintf( __( 'tagged: %s', 'attendee-mailer-for-event-tickets' ), $names( $scope['tags'], 'post_tag' ) );
+		}
+		if ( $scope['organizers'] ) {
+			/* translators: %s: comma-separated organizer names. */
+			$parts[] = sprintf( __( 'organized by: %s', 'attendee-mailer-for-event-tickets' ), $names( $scope['organizers'], '' ) );
+		}
+		/* translators: %s: limits, e.g. "in: Behind the Mic; tagged: zoom". */
+		return sprintf( __( 'All events %s', 'attendee-mailer-for-event-tickets' ), implode( '; ', $parts ) );
 	}
 
 	public static function label( $rule ) {
