@@ -37,13 +37,13 @@ class Export {
 		header( 'Content-Disposition: attachment; filename="attendee-message-' . $id . '.csv"' );
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		fputcsv( $out, array( 'email', 'name', 'event', 'tickets', 'attendee_ids', 'status', 'attempts', 'error', 'sent_utc' ) );
+		fputcsv( $out, array( 'email', 'name', 'event', 'tickets', 'attendee_ids', 'status', 'attempts', 'error', 'sent_utc' ), ',', '"', '' );
 		$page = 1;
 		do {
 			list( $rows ) = Repository::recipients( $id, '', $page, 500 );
 			foreach ( $rows as $r ) {
 				$status = 'skipped' === $r->status && $r->skip_reason ? $r->skip_reason : $r->status;
-				fputcsv( $out, array_map( array( __CLASS__, 'cell' ), array( $r->email, $r->name, $event, $r->ticket_names, $r->attendee_ids, $status, $r->attempts, $r->last_error, $r->sent_at ) ) );
+				fputcsv( $out, array_map( array( __CLASS__, 'cell' ), array( $r->email, $r->name, $event, $r->ticket_names, $r->attendee_ids, $status, $r->attempts, $r->last_error, $r->sent_at ) ), ',', '"', '' );
 			}
 			++$page;
 		} while ( count( $rows ) === 500 );
