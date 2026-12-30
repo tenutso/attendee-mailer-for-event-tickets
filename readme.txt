@@ -4,7 +4,7 @@ Tags: event tickets, attendees, email, reminders, rsvp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -284,6 +284,9 @@ All hooks start with `amet_`. Put examples in a small plugin or your theme's fun
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Brand your emails with a header logo and an accent colour, turn links into buttons, or use your own email layout from your theme. Emails look the same as before until you set these.
 
 = 1.1.1 =
 Fixes reminders and drafts losing their ticket type limit when saved. Check the recipients of reminders limited to one ticket type.
