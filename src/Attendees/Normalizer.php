@@ -55,6 +55,44 @@ class Normalizer {
 		return $rows;
 	}
 
+	/**
+	 * All ticket and RSVP types of an event, whether or not they have attendees yet.
+	 *
+	 * @return array<int,array{name:string,kind:string}> Keyed by ticket ID; kind is 'ticket' or 'rsvp'.
+	 */
+	public static function ticket_types( $event_id ) {
+		$out = array();
+		foreach ( get_posts( array(
+			'post_type'      => array( 'tec_tc_ticket', 'tribe_rsvp_tickets' ),
+			'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+			'posts_per_page' => -1,
+			'orderby'        => array(
+				'menu_order' => 'ASC',
+				'ID'         => 'ASC',
+			),
+			'no_found_rows'  => true,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- only runs when an edit screen is opened.
+			'meta_query'     => array(
+				'relation' => 'OR',
+				array(
+					'key'   => '_tec_tickets_commerce_event',
+					'value' => (int) $event_id,
+				),
+				array(
+					'key'   => '_tribe_rsvp_for_event',
+					'value' => (int) $event_id,
+				),
+			),
+		) ) as $t ) {
+			$rsvp                = 'tribe_rsvp_tickets' === $t->post_type || 'tc-rsvp' === get_post_meta( $t->ID, '_type', true );
+			$out[ (int) $t->ID ] = array(
+				'name' => $t->post_title,
+				'kind' => $rsvp ? 'rsvp' : 'ticket',
+			);
+		}
+		return $out;
+	}
+
 	private static function order_statuses( $order_ids ) {
 		global $wpdb;
 		$order_ids = array_unique( array_filter( $order_ids ) );

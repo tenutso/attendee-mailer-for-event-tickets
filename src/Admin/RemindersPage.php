@@ -169,6 +169,9 @@ class RemindersPage {
 		}
 		// An event_id in the URL picks (or switches) the target before the first save.
 		if ( null !== $event_id ) {
+			if ( $event_id !== (int) $rule['event_id'] ) {
+				$rule['filters']['tickets'] = array(); // Ticket choices belong to the saved event.
+			}
 			$rule['event_id'] = $event_id;
 		}
 		if ( ! $id && null === $event_id ) {
@@ -181,7 +184,7 @@ class RemindersPage {
 
 		$events        = self::events();
 		$preview_event = $rule['event_id'] > 0 ? $rule['event_id'] : self::preview_event( $events, $rule );
-		$resolved      = $rule['event_id'] > 0 ? Resolver::resolve( $rule['event_id'], $rule['filters'] ) : null;
+		$resolved      = $rule['event_id'] > 0 ? Resolver::with_form_choices( $rule['event_id'], Resolver::resolve( $rule['event_id'], $rule['filters'] ), $rule['filters'] ) : null;
 		$plans         = $id ? self::plans( $rule ) : array();
 		include AMET_DIR . 'templates/admin/reminder.php';
 	}
