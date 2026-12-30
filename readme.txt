@@ -4,7 +4,7 @@ Tags: event tickets, attendees, email, reminders, rsvp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -259,6 +259,10 @@ All hooks start with `amet_`. Put examples in a small plugin or your theme's fun
 * New: Formats → Button in the message editor turns a link into a button.
 * New: themes can override the email layout with `yourtheme/attendee-mailer/email-wrapper.php`; new `amet_email_template` filter.
 
+= 1.1.1 =
+* Fix: saving a reminder or draft limited to a ticket type with no attendees yet cleared the limit, so the email went to every ticket type. The edit screens now list all of the event's ticket types, and saved ones that no longer exist.
+* Fix: a saved RSVP answer or order status that no current attendee matches is no longer reset when you save.
+
 = 1.1.0 =
 * New: limit an all-events reminder to some event categories, tags or organizers.
 * New: `{meta:KEY}` merge tag for an event's custom fields, with the `amet_allowed_meta_key` filter for private (underscore) fields.
@@ -280,6 +284,9 @@ All hooks start with `amet_`. Put examples in a small plugin or your theme's fun
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Fixes reminders and drafts losing their ticket type limit when saved. Check the recipients of reminders limited to one ticket type.
 
 = 1.1.0 =
 Limit all-events reminders by category, tag or organizer; new merge tags for custom fields, online events, end times, timezones and calendar links; late registrants; reminder-only and service-message opt-outs. Updates the opt-out table automatically.

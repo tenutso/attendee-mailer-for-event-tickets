@@ -279,6 +279,9 @@ class MessagesPage {
 			}
 			$event_id = $event_id ?: (int) $msg->event_id;
 			$filters  = $msg->filters;
+			if ( (int) $msg->event_id !== $event_id ) {
+				$filters['tickets'] = array(); // Ticket choices belong to the saved event.
+			}
 			// A copied attendee selection belongs to the original message only.
 			if ( $source_id ) {
 				$filters['attendee_ids'] = array();
@@ -307,6 +310,9 @@ class MessagesPage {
 		$events   = self::ticketed_posts();
 		$filters  = $prefill['filters'] ?? Resolver::default_filters();
 		$resolved = $event_id ? Resolver::resolve( $event_id, $selection ? array( 'attendee_ids' => $selection['ids'] ) : $filters ) : null;
+		if ( $resolved && ! $selection ) {
+			$resolved = Resolver::with_form_choices( $event_id, $resolved, $filters );
+		}
 		include AMET_DIR . 'templates/admin/compose.php';
 	}
 

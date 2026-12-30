@@ -49,6 +49,45 @@ class Resolver {
 	}
 
 	/**
+	 * Add to a resolve() result the choices an edit form must offer besides those found on current
+	 * attendees: every ticket type of the event, and whatever is saved in the filters. A saved choice
+	 * missing from the form would be dropped on the next save, and the email would go to more people.
+	 *
+	 * @param array $resolved resolve() result.
+	 * @param array $filters  Saved filters.
+	 */
+	public static function with_form_choices( $event_id, $resolved, $filters ) {
+		$filters     = self::sanitize_filters( $filters );
+		$tickets     = array();
+		$has_tickets = false;
+		foreach ( Normalizer::ticket_types( $event_id ) as $id => $type ) {
+			$tickets[ $id ] = $type['name'];
+			if ( 'rsvp' === $type['kind'] ) {
+				$resolved['has_rsvp'] = true;
+			} else {
+				$has_tickets = true;
+			}
+		}
+		$tickets += $resolved['tickets']; // Deleted types that still have attendees.
+		foreach ( $filters['tickets'] as $id ) {
+			if ( ! isset( $tickets[ $id ] ) ) {
+				/* translators: %d: ticket ID. */
+				$tickets[ $id ] = sprintf( __( 'Ticket #%d (no longer available)', 'attendee-mailer-for-event-tickets' ), $id );
+			}
+		}
+		$resolved['tickets'] = $tickets;
+
+		if ( 'going' !== $filters['rsvp'] ) {
+			$resolved['has_rsvp'] = true;
+		}
+		$valid = self::valid_statuses();
+		if ( $has_tickets || $filters['statuses'] !== $valid ) {
+			$resolved['status_counts'] += array_fill_keys( array_merge( $valid, $filters['statuses'] ), 0 );
+		}
+		return $resolved;
+	}
+
+	/**
 	 * @return array{
 	 *   recipients: array[], summary: array, status_counts: array, tickets: array, has_rsvp: bool
 	 * }
